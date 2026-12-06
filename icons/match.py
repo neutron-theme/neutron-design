@@ -149,16 +149,24 @@ def match(name):
     return None, "keine", "-"
 
 
+def vue_name(name):
+    """Klassenname, den Nextcloud-Apps im HTML verwenden (vue-material-design-icons):
+    Ziffern hängen am vorigen Wort, z. B. network-strength-2-alert -> network-strength2-alert."""
+    return re.sub(r"-(\d)", r"\1", name)
+
+
 def build_table(curated):
     table = {}
     for m in META:
         name = m["name"]
         if IGNORE.match(name):
             continue
-        if name in curated:
-            table[name] = [curated[name], "kuratiert", "kuratiert"]
-        else:
-            table[name] = list(match(name))
+        vue = vue_name(name)
+        cur = curated.get(name) or curated.get(vue)
+        entry = [cur, "kuratiert", "kuratiert"] if cur else list(match(name))
+        table[name] = entry
+        if vue != name:                 # beide Schreibweisen nachschlagbar
+            table.setdefault(vue, list(entry))
     return table
 
 

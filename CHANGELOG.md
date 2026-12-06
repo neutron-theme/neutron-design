@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-06
+
+### Added
+
+- 36 more Material Design → Lucide icon mappings, many of them for Talk, and a
+  Lucide app icon for Talk. Thanks to @NicklasVraa (#1).
+
+### Fixed
+
+- Self-healing now recognises Material Design icons whose names contain digits
+  (for example `network-strength2-alert`). Apps use them without the hyphen
+  before the digit, so 278 icons were never matched before.
+
 ## [2.0.2] - 2026-11-30
 
 ### Added
@@ -34,7 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.0.3...HEAD
+[2.0.3]: https://github.com/neutron-theme/neutron-design/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/neutron-theme/neutron-design/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/neutron-theme/neutron-design/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/neutron-theme/neutron-design/releases/tag/v2.0.0
