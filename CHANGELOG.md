@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-12
+
+### Fixed
+
+- Talk: the *Create a card* and *Create a task* entries in the message menu use the
+  Lucide icons of Deck and Tasks.
+
+### Changed
+
+- Talk: the pictures on the Talk home page follow the violet accent colour.
+- Talk: conversations without a picture of their own (Note to self, Talk updates,
+  sample conversations, group, public and other system conversations) show a Lucide
+  icon on the accent colour instead of Talk's blue logo and emoji pictures. People
+  and pictures chosen by users stay as they are.
+
 ## [2.0.4] - 2026-12-12
 
 ### Added
@@ -72,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.0.4...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...HEAD
+[2.0.5]: https://github.com/neutron-theme/neutron-design/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/neutron-theme/neutron-design/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/neutron-theme/neutron-design/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/neutron-theme/neutron-design/compare/v2.0.1...v2.0.2

@@ -1,4 +1,4 @@
-// Neutron-Design: zwei Dinge, die CSS allein nicht kann.
+// Neutron-Design: Dinge, die CSS allein nicht kann.
 // Aus js/neutron.src.js erzeugt (build-app.py setzt die Dateityp-Liste ein).
 (function () {
 	'use strict'
@@ -66,6 +66,103 @@
 		}
 		new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true })
 		run()
+	}
+
+	// 4) Talk: Avatare von Unterhaltungen ohne eigenes Bild. Talk erzeugt sie auf
+	//    dem Server (blaues Talk-Logo, Emoji auf blauem oder grauem Grund), die
+	//    Adresse verrät nicht, welches Bild es ist. Daher einmal die Liste der
+	//    Unterhaltungen holen und je nach Art ein Lucide-Symbol im Neutron-Stil
+	//    setzen. Personen und selbst gewählte Bilder bleiben unverändert.
+	if (OC.appswebroots && OC.appswebroots.spreed) {
+		(function () {
+			const LU = __TALK_LUCIDE__
+			const RE = /\/apps\/spreed\/api\/v1\/room\/([a-z0-9]+)\/avatar/i
+			const tried = new Set()
+			const cache = {}
+			let rooms = null
+			let loading = null
+			let failed = false
+			const kind = function (r) {
+				if (r.objectType === 'note_to_self') return 'notebook-pen'
+				if (r.objectType === 'sample') return 'lightbulb'
+				if (r.type === 4) return 'sparkles'                               // Talk-Aktualisierungen
+				if (r.type === 1 || r.isCustomAvatar) return null                 // Person / eigenes Bild
+				if (/^\p{Extended_Pictographic}/u.test(r.name || '')) return null // Emoji im Namen
+				const o = r.objectType || ''
+				if (o === 'file') return 'file-text'
+				if (o === 'share:password') return 'lock'
+				if (o === 'emails') return 'mail'
+				if (o.indexOf('phone') === 0) return 'phone'
+				if (o === 'event') return 'calendar'
+				if (r.remoteServer) return 'globe'
+				if (r.type === 3) return 'link'
+				if (r.type === 5) return 'user'
+				return 'users'
+			}
+			const load = function () {
+				if (!loading) {
+					loading = fetch(OC.linkToOCS('apps/spreed/api/v4', 2) + 'room?format=json', {
+						credentials: 'same-origin',
+						headers: { 'OCS-APIRequest': 'true', requesttoken: OC.requestToken },
+					}).then(function (res) { return res.json() }).then(function (j) {
+						rooms = {}
+						j.ocs.data.forEach(function (r) { rooms[r.token] = kind(r) })
+						loading = null
+					}).catch(function () {
+						loading = null
+						failed = true
+					})
+				}
+				return loading
+			}
+			const svg = function (icon) {
+				const cs = getComputedStyle(document.body)
+				const bg = cs.getPropertyValue('--color-primary-element-light').trim() || '#ece7ff'
+				const fg = cs.getPropertyValue('--color-primary-element-light-text').trim() || '#4b2fc4'
+				const key = icon + bg + fg
+				if (!cache[key]) {
+					cache[key] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+						+ '<rect width="48" height="48" fill="' + bg + '"/><g transform="translate(13 13) scale(.9167)" fill="none" stroke="' + fg
+						+ '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + LU[icon] + '</g></svg>')
+				}
+				return cache[key]
+			}
+			const fix = function (img) {
+				const m = (img.getAttribute('src') || '').match(RE)
+				if (!m) return
+				if (!rooms) {                       // Liste noch nicht geladen
+					if (!failed) load().then(function () { if (rooms) fix(img) })
+					return
+				}
+				if (!(m[1] in rooms)) {             // neue Unterhaltung: Liste einmal neu laden
+					if (tried.has(m[1])) return
+					tried.add(m[1])
+					load().then(function () { if (rooms && m[1] in rooms) fix(img) })
+					return
+				}
+				const icon = rooms[m[1]]
+				if (icon && LU[icon]) {
+					img.setAttribute('src', svg(icon))
+				}
+			}
+			const scan = function (root) {
+				root.querySelectorAll('img[src*="/apps/spreed/api/v1/room/"]').forEach(fix)
+			}
+			new MutationObserver(function (list) {
+				list.forEach(function (mu) {
+					if (mu.type === 'attributes') {
+						fix(mu.target)
+					} else {
+						mu.addedNodes.forEach(function (n) {
+							if (n.nodeType === 1) {
+								n.tagName === 'IMG' ? fix(n) : scan(n)
+							}
+						})
+					}
+				})
+			}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
+			scan(document)
+		})()
 	}
 
 	document.addEventListener('load', function (e) {

@@ -5,7 +5,7 @@ Sources: app/ (PHP, templates, JS, l10n), design/neutron.css, icons/ (generator 
 Result:  build/neutron_theme/ and build/neutron_theme.tar.gz
 Usage:   python3 build.py
 """
-import base64, os, re, shutil, subprocess, sys, tarfile
+import base64, json, os, re, shutil, subprocess, sys, tarfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = HERE
@@ -113,6 +113,11 @@ for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
             target.append(f'svg > image[*|href*="{nc}"] {{ visibility: hidden; }}')
             target.append(f'svg:has(> image[*|href*="{nc}"]) {{ background-color: currentColor; '
                           f'-webkit-mask: {abs_url} center / contain no-repeat; mask: {abs_url} center / contain no-repeat; }}')
+# App-eigene Symbol-Klassen (icon-<app>, z. B. im Nachrichtenmenü von Talk):
+# die Apps setzen background-image direkt auf ihre Bilddatei, nicht über img/style
+for app in ("deck", "tasks"):
+    rules.append(f"html .icon-{app} {{ background-image: url({IMG_WEB}/apps/{app}/{app}-dark.svg); }}")
+    rules.append(f"html .icon-{app}-white, html .icon-{app}.icon-white {{ background-image: url({IMG_WEB}/apps/{app}/{app}.svg); }}")
 # Ältere Kern-Symbole (CSS-Klassen icon-<name>): Nextcloud setzt sie als Variablen
 # --original-icon-<name>-dark/-white auf :root; html:root gewinnt unabhängig von der Reihenfolge.
 legacy_dir = os.path.join(APP, "img/core/neutron-legacy")
@@ -123,6 +128,8 @@ rules.append("html:root { " + " ".join(legacy) + " }")
 # Ordner (icon-folder, z. B. Suche): gefüllter Neutron-Ordner – nur bei Violett, sonst Nextcloud-Ordner
 violet_rules.append(f"html:root {{ --original-icon-folder-dark: url({IMG_WEB}/core/filetypes/folder.svg); "
                     f"--original-icon-folder-white: url({IMG_WEB}/core/filetypes/folder.svg); }}")
+# Talk-Startseite: die Karten-Bilder (img/dashboard/*.webp) sind fest blau; Farbton zu Neutron-Violett drehen
+violet_rules.append(".talk-dashboard-wrapper .dashboard-section::before { filter: hue-rotate(42deg) saturate(1.05); }")
 # neutron-images.css und neutron-violet.css werden über eine Route ausgeliefert,
 # die __NEUTRON_IMG__ durch den echten Pfad ersetzt (ImagesCssController).
 with open(out("css/neutron-images.css"), "w", encoding="utf-8") as f:
@@ -136,12 +143,18 @@ with open(out("css/neutron-violet.css"), "w", encoding="utf-8") as f:
 ftypes = sorted(fn[:-4] for fn in os.listdir(os.path.join(APP, "img/core/filetypes")) if fn.endswith(".svg"))
 js = open(os.path.join(SRC, "js/neutron.src.js"), encoding="utf-8").read()
 js = js.replace("__FILETYPES__", "[" + ", ".join(f"'{t}'" for t in ftypes) + "]")
+# Talk-Avatare: innerer SVG-Inhalt der benötigten Lucide-Icons
+_talk = ["sparkles", "notebook-pen", "lightbulb", "file-text", "lock", "mail", "phone",
+         "calendar", "globe", "link", "user", "users"]
+_lu_dir = os.path.join(GEN, "vendor", "lucide-0.460.0", "icons")
+_talk_lu = {n: re.sub(r"\s+", " ", re.search(r"<svg[^>]*>(.*)</svg>", open(os.path.join(_lu_dir, n + ".svg"),
+            encoding="utf-8").read(), re.S).group(1)).strip() for n in _talk}
+js = js.replace("__TALK_LUCIDE__", json.dumps(_talk_lu))
 with open(out("js/neutron.js"), "w", encoding="utf-8") as f:
     f.write(js)
 os.remove(os.path.join(APP, "js/neutron.src.js"))
 
 # Manifest: erzeugt die App zur Laufzeit aus Name und Farbe der Instanz (ManifestController).
-import json
 
 shutil.rmtree(THEME)
 
