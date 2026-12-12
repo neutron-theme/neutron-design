@@ -3,8 +3,8 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>neutron_theme</id>
     <name>Neutron Design</name>
-    <summary>A modern design for all of Nextcloud with seven harmonious colour palettes to choose from: rounded shapes, Inter, Lucide icons and smooth motion, in light and dark.</summary>
-    <summary lang="de">Modernes Design für ganz Nextcloud mit sieben aufeinander abgestimmten Farbpaletten zur Auswahl: runde Formen, Inter, Lucide-Icons, weiche Bewegungen, hell und dunkel.</summary>
+    <summary>Modern design for Nextcloud with seven colour palettes: rounded shapes, Inter, Lucide icons, smooth motion, light and dark.</summary>
+    <summary lang="de">Modernes Design für Nextcloud mit sieben Farbpaletten: runde Formen, Inter, Lucide-Icons, weiche Bewegungen, hell und dunkel.</summary>
     <description><![CDATA[
 Neutron Design gives your whole Nextcloud a modern, consistent look – and lets you
 choose its colours. Pick one of seven harmonious palettes, from calm violet and
