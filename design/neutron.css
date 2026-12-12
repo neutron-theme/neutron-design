@@ -12,96 +12,142 @@
    Für die App "Custom CSS" (theming_customcss)
    ========================================================= */
 
+/* ---------- Palette (Theme-Engine) ----------
+   Jede Farbe steht genau einmal hier, als Rohwert für Hell (-l-) und Dunkel (-d-).
+   Die Blöcke darunter ordnen sie je nach Modus den Rollen zu (--pn-shell usw.).
+   Ein Theme überschreibt nur diese Rohwerte. Standard: Neutron (Violett). */
+:root {
+  /* Flächen und Text */
+  --pn-l-shell: #f4f2ef;          /* Header + Seitenleiste */
+  --pn-l-panel: #ffffff;          /* Inhaltsfläche */
+  --pn-l-weak: #f1eef9;
+  --pn-l-border: #e6e3ee;
+  --pn-l-text: #0c0c14;
+  --pn-l-text-weak: #5c5958;
+  --pn-l-shadow: 0 1px 2px rgba(12,12,20,.06), 0 4px 16px rgba(12,12,20,.06);
+  --pn-l-hover-mix: 8%;
+  --pn-d-shell: #16141c;
+  --pn-d-panel: #1f1d27;
+  --pn-d-weak: #2a2734;
+  --pn-d-border: #34313f;
+  --pn-d-text: #f2f1f7;
+  --pn-d-text-weak: #a9a6b8;
+  --pn-d-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --pn-d-hover-mix: 12%;
+  /* Zweiter Akzent (Leuchten in Verläufen), Text auf Akzent, Abdunklung hinter Dialogen */
+  --pn-accent-2: #c06bff;
+  --pn-on-accent: #ffffff;
+  --pn-scrim: rgba(12, 10, 20, 0.6);
+  /* Statusfarben */
+  --pn-success: #2fa46a;
+  --pn-error: #e5484d;
+  --pn-warning: #f08a24;
+}
+
 /* ---------- Hell ---------- */
 body,
 body[data-theme-light],
 body[data-theme-light-highcontrast],
 body[data-theme-default] {
-  --pn-shell: #f4f2ef;            /* Header + Seitenleiste */
-  --pn-panel: #ffffff;            /* Inhaltsfläche */
-  --pn-weak: #f1eef9;
-  --pn-hover: color-mix(in srgb, var(--color-primary-element, #6d4aff) 8%, transparent);
-  --pn-border: #e6e3ee;
-  --pn-text: #0c0c14;
-  --pn-text-weak: #5c5958;
-  --pn-shadow: 0 1px 2px rgba(12,12,20,.06), 0 4px 16px rgba(12,12,20,.06);
+  --pn-shell: var(--pn-l-shell);
+  --pn-panel: var(--pn-l-panel);
+  --pn-weak: var(--pn-l-weak);
+  --pn-hover: color-mix(in srgb, var(--color-primary-element, #6d4aff) var(--pn-l-hover-mix), transparent);
+  --pn-border: var(--pn-l-border);
+  --pn-text: var(--pn-l-text);
+  --pn-text-weak: var(--pn-l-text-weak);
+  --pn-shadow: var(--pn-l-shadow);
 }
 
 /* ---------- Dunkel ---------- */
 body[data-theme-dark],
 body[data-theme-dark-highcontrast] {
-  --pn-shell: #16141c;
-  --pn-panel: #1f1d27;
-  --pn-weak: #2a2734;
-  --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) 12%, transparent);
-  --pn-border: #34313f;
-  --pn-text: #f2f1f7;
-  --pn-text-weak: #a9a6b8;
-  --pn-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --pn-shell: var(--pn-d-shell);
+  --pn-panel: var(--pn-d-panel);
+  --pn-weak: var(--pn-d-weak);
+  --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) var(--pn-d-hover-mix), transparent);
+  --pn-border: var(--pn-d-border);
+  --pn-text: var(--pn-d-text);
+  --pn-text-weak: var(--pn-d-text-weak);
+  --pn-shadow: var(--pn-d-shadow);
 }
 
 /* Systemeinstellung (Theme "Systemstandard") im Dunkelmodus */
 @media (prefers-color-scheme: dark) {
   body[data-theme-default] {
-    --pn-shell: #16141c;
-    --pn-panel: #1f1d27;
-    --pn-weak: #2a2734;
-    --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) 12%, transparent);
-    --pn-border: #34313f;
-    --pn-text: #f2f1f7;
-    --pn-text-weak: #a9a6b8;
-    --pn-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    --pn-shell: var(--pn-d-shell);
+    --pn-panel: var(--pn-d-panel);
+    --pn-weak: var(--pn-d-weak);
+    --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) var(--pn-d-hover-mix), transparent);
+    --pn-border: var(--pn-d-border);
+    --pn-text: var(--pn-d-text);
+    --pn-text-weak: var(--pn-d-text-weak);
+    --pn-shadow: var(--pn-d-shadow);
   }
 }
 
-/* Primärfarbe: Neutron übernimmt die Farbe aus Verwaltung → Design. Ist sie
-   Neutron-Violett (#6D4AFF), lädt die App zusätzlich die fein abgestimmten Töne unten
-   (css/neutron-violet.css). Bei jeder anderen Farbe berechnet Nextcloud die Töne. */
+/* Akzent: Neutron übernimmt die Hauptfarbe aus Verwaltung → Design. Entspricht sie dem
+   Akzent einer Neutron-Palette (palettes.json, z. B. #6D4AFF), lädt die App deren
+   abgestimmte Töne (css/neutron-palette-<id>.css, aus den @violett-Teilen hier).
+   Bei jeder anderen Farbe berechnet Nextcloud die Töne. */
 /* @violett-start */
+/* Zuordnung der Akzent-Rohwerte (--pn-l-primary usw.). Die Rohwerte selbst stehen in
+   palettes.json; der Bau schreibt sie je Palette in css/neutron-palette-<id>.css. */
 body,
 body[data-theme-light],
 body[data-theme-light-highcontrast],
 body[data-theme-default] {
-  --color-primary: #6d4aff;
-  --color-primary-hover: #7c5cff;
-  --color-primary-text: #ffffff;
-  --color-primary-element: #6d4aff;
-  --color-primary-element-hover: #5b38f0;
-  --color-primary-element-text: #ffffff;
-  --color-primary-element-text-dark: #ffffff;
-  --color-primary-light: #ece8ff;
-  --color-primary-light-hover: #e1dbff;
-  --color-primary-light-text: #4a2fd1;
-  --color-primary-element-light: #ece8ff;
-  --color-primary-element-light-hover: #e1dbff;
-  --color-primary-element-light-text: #4a2fd1;
+  --color-primary: var(--pn-l-primary);
+  --pn-on-accent: var(--pn-l-on-accent);
+  --pn-on-accent-filter: var(--pn-l-on-accent-filter);
+  --color-primary-hover: var(--pn-l-primary-hover);
+  --color-primary-text: var(--pn-on-accent);
+  --color-primary-element: var(--pn-l-element);
+  --color-primary-element-hover: var(--pn-l-element-hover);
+  --color-primary-element-text: var(--pn-on-accent);
+  --color-primary-element-text-dark: var(--pn-on-accent);
+  --color-primary-light: var(--pn-l-soft);
+  --color-primary-light-hover: var(--pn-l-soft-hover);
+  --color-primary-light-text: var(--pn-l-soft-text);
+  --color-primary-element-light: var(--pn-l-soft);
+  --color-primary-element-light-hover: var(--pn-l-soft-hover);
+  --color-primary-element-light-text: var(--pn-l-soft-text);
 }
 body[data-theme-dark],
 body[data-theme-dark-highcontrast] {
-  --color-primary: #8a6eff;
-  --color-primary-hover: #9b82ff;
-  --color-primary-text: #ffffff;
-  --color-primary-element: #7b5cff;
-  --color-primary-element-hover: #8a6eff;
-  --color-primary-element-text: #ffffff;
-  --color-primary-element-text-dark: #ffffff;
-  --color-primary-light: #2d2547;
-  --color-primary-light-hover: #372d58;
-  --color-primary-light-text: #c9bcff;
-  --color-primary-element-light: #2d2547;
-  --color-primary-element-light-hover: #372d58;
-  --color-primary-element-light-text: #c9bcff;
+  --color-primary: var(--pn-d-primary);
+  --pn-on-accent: var(--pn-d-on-accent);
+  --pn-on-accent-filter: var(--pn-d-on-accent-filter);
+  --color-primary-hover: var(--pn-d-primary-hover);
+  --color-primary-text: var(--pn-on-accent);
+  --color-primary-element: var(--pn-d-element);
+  --color-primary-element-hover: var(--pn-d-element-hover);
+  --color-primary-element-text: var(--pn-on-accent);
+  --color-primary-element-text-dark: var(--pn-on-accent);
+  --color-primary-light: var(--pn-d-soft);
+  --color-primary-light-hover: var(--pn-d-soft-hover);
+  --color-primary-light-text: var(--pn-d-soft-text);
+  --color-primary-element-light: var(--pn-d-soft);
+  --color-primary-element-light-hover: var(--pn-d-soft-hover);
+  --color-primary-element-light-text: var(--pn-d-soft-text);
 }
 @media (prefers-color-scheme: dark) {
   body[data-theme-default] {
-    --color-primary: #8a6eff;
-    --color-primary-element: #7b5cff;
-    --color-primary-element-hover: #8a6eff;
-    --color-primary-element-light: #2d2547;
-    --color-primary-element-light-hover: #372d58;
-    --color-primary-element-light-text: #c9bcff;
-    --color-primary-light: #2d2547;
-    --color-primary-light-text: #c9bcff;
+    --color-primary: var(--pn-d-primary);
+    --pn-on-accent: var(--pn-d-on-accent);
+    --pn-on-accent-filter: var(--pn-d-on-accent-filter);
+    --color-primary-hover: var(--pn-d-primary-hover);
+    --color-primary-text: var(--pn-on-accent);
+    --color-primary-element: var(--pn-d-element);
+    --color-primary-element-hover: var(--pn-d-element-hover);
+    --color-primary-element-text: var(--pn-on-accent);
+    --color-primary-element-text-dark: var(--pn-on-accent);
+    --color-primary-light: var(--pn-d-soft);
+    --color-primary-light-hover: var(--pn-d-soft-hover);
+    --color-primary-light-text: var(--pn-d-soft-text);
+    --color-primary-element-light: var(--pn-d-soft);
+    --color-primary-element-light-hover: var(--pn-d-soft-hover);
+    --color-primary-element-light-text: var(--pn-d-soft-text);
   }
 }
 /* @violett-ende */
@@ -264,7 +310,7 @@ input[type="submit"].primary,
 .primary:not(.app-menu-entry) {
   background-color: var(--color-primary-element) !important;
   border-color: var(--color-primary-element) !important;
-  color: #fff !important;
+  color: var(--pn-on-accent) !important;
   border-radius: 8px !important;
   font-weight: 600;
   box-shadow: none !important;
@@ -333,7 +379,7 @@ textarea:focus {
   box-shadow: var(--pn-shadow) !important;
 }
 .modal-mask {
-  background-color: rgba(12, 10, 20, 0.6) !important;
+  background-color: var(--pn-scrim) !important;
   backdrop-filter: blur(2px);
 }
 /* Löschen-Einträge (Dateien markiert sie als „destructive“) in Fehlerfarbe */
@@ -449,6 +495,14 @@ body#body-login .logo {
   padding: 0 14px 0 12px !important;
   gap: 9px;
   align-items: center;
+}
+/* Standard-Logo (weiß) in der Textfarbe, markiert von js/neutron.js; eigene Logos unverändert */
+#header .logo.neutron-default-logo,
+body#body-login .logo.neutron-default-logo {
+  background-image: none !important;
+  background-color: var(--pn-text) !important;
+  -webkit-mask: var(--pn-logo) center / contain no-repeat;
+  mask: var(--pn-logo) center / contain no-repeat;
 }
 #header #nextcloud .logo {
   position: static !important;
@@ -763,7 +817,7 @@ html .avatar-class-icon.icon-changelog::before {
 }
 .fc .fc-day-today .fc-daygrid-day-number {
   background: var(--color-primary-element) !important;
-  color: #fff !important;
+  color: var(--pn-on-accent) !important;
   border-radius: 999px !important;
   min-width: 24px;
   text-align: center;
@@ -785,19 +839,54 @@ html .avatar-class-icon.icon-changelog::before {
 }
 
 /* ---------- Teams-Banner (war blau) ---------- */
+/* Text steht links auf dem vollen Akzent und bekommt dessen Schriftfarbe (lesbar in jeder
+   Palette, auch mit dunkler Schrift wie bei Bernstein); hell wird es nur rechts hinter dem Bild. */
 [class*="home-view__banner_"] {
   background: radial-gradient(circle at 100% 100%,
     color-mix(in srgb, var(--color-primary-element) 45%, #fff),
-    var(--color-primary-element) 40%,
-    color-mix(in srgb, var(--color-primary-element) 70%, #000)) !important;
+    var(--color-primary-element) 45%) !important;
   border-radius: var(--pn-r-xl) !important;
+  color: var(--color-primary-element-text) !important;
+}
+[class*="home-view__banner_"] [class*="home-view__title_"],
+[class*="home-view__banner_"] [class*="home-view__subtitle_"] {
+  color: var(--color-primary-element-text) !important;
+}
+[class*="home-view__banner_"] [class*="home-view__subtitle_"] { opacity: .9; }
+/* Knopf im Banner umgekehrt, sonst Akzent auf Akzent */
+[class*="home-view__banner_"] .button-vue--primary {
+  background-color: var(--color-primary-element-text) !important;
+  color: var(--color-primary-element) !important;
+}
+[class*="home-view__banner_"] .button-vue--primary:hover {
+  background-color: color-mix(in srgb, var(--color-primary-element-text) 88%, var(--color-primary-element)) !important;
+}
+
+/* ---------- Ablauf (Flow): farbige Karten der Apps (Talk meldet fest Nextcloud-Blau) ---------- */
+.actions__item.colored:not(.more) {
+  background-color: var(--color-primary-element) !important;
+  color: var(--color-primary-element-text) !important;
+}
+.actions__item.colored:not(.more) h3,
+.actions__item.colored:not(.more) small,
+.actions__item.colored:not(.more) .actions__item__description {
+  color: var(--color-primary-element-text) !important;
+}
+/* App-Symbole sind weiß; bei dunkler Knopfschrift (z. B. Bernstein) dunkel zeichnen */
+.actions__item.colored:not(.more) .icon {
+  filter: var(--pn-on-accent-filter, none) !important;
+}
+
+/* ---------- Glocke: Nextclouds Punkt ist weiß (für farbige Kopfzeilen) ---------- */
+#header .notification__dot--white {
+  fill: var(--color-primary-element) !important;
 }
 
 /* ---------- Office: Kopfbereich "Neu erstellen" (war blau) ---------- */
 .template-section {
   background:
     radial-gradient(80% 90% at 10% 0%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 65%),
-    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, #c06bff 14%, transparent), transparent 70%),
+    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--pn-accent-2) 14%, transparent), transparent 70%),
     var(--pn-weak) !important;
   border: 1px solid var(--pn-border);
   border-radius: var(--pn-r-xl) !important;
@@ -807,24 +896,34 @@ html .avatar-class-icon.icon-changelog::before {
 /* @violett-start */
 @media (prefers-color-scheme: dark) {
   body#body-login {
-    --color-primary: #8a6eff;
-    --color-primary-element: #7b5cff;
-    --color-primary-element-hover: #8a6eff;
-    --color-primary-element-light: #2d2547;
-    --color-primary-element-light-text: #c9bcff;
+    --color-primary: var(--pn-d-primary);
+    --pn-on-accent: var(--pn-d-on-accent);
+    --pn-on-accent-filter: var(--pn-d-on-accent-filter);
+    --color-primary-hover: var(--pn-d-primary-hover);
+    --color-primary-text: var(--pn-on-accent);
+    --color-primary-element: var(--pn-d-element);
+    --color-primary-element-hover: var(--pn-d-element-hover);
+    --color-primary-element-text: var(--pn-on-accent);
+    --color-primary-element-text-dark: var(--pn-on-accent);
+    --color-primary-light: var(--pn-d-soft);
+    --color-primary-light-hover: var(--pn-d-soft-hover);
+    --color-primary-light-text: var(--pn-d-soft-text);
+    --color-primary-element-light: var(--pn-d-soft);
+    --color-primary-element-light-hover: var(--pn-d-soft-hover);
+    --color-primary-element-light-text: var(--pn-d-soft-text);
   }
 }
 /* @violett-ende */
 @media (prefers-color-scheme: dark) {
   body#body-login {
-    --pn-shell: #16141c;
-    --pn-panel: #1f1d27;
-    --pn-weak: #2a2734;
-    --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) 12%, transparent);
-    --pn-border: #34313f;
-    --pn-text: #f2f1f7;
-    --pn-text-weak: #a9a6b8;
-    --pn-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    --pn-shell: var(--pn-d-shell);
+    --pn-panel: var(--pn-d-panel);
+    --pn-weak: var(--pn-d-weak);
+    --pn-hover: color-mix(in srgb, var(--color-primary-element, #8a6eff) var(--pn-d-hover-mix), transparent);
+    --pn-border: var(--pn-d-border);
+    --pn-text: var(--pn-d-text);
+    --pn-text-weak: var(--pn-d-text-weak);
+    --pn-shadow: var(--pn-d-shadow);
     --color-main-text: var(--pn-text);
     --color-main-background: var(--pn-panel);
   }
@@ -882,9 +981,9 @@ body#body-login footer.guest-box {
   padding: 12px 16px !important;
   animation: pn-pop .18s cubic-bezier(.2,.8,.2,1);
 }
-.toastify.toast-success { border-left-color: #2fa46a !important; }
-.toastify.toast-error   { border-left-color: #e5484d !important; }
-.toastify.toast-warning { border-left-color: #f08a24 !important; }
+.toastify.toast-success { border-left-color: var(--pn-success) !important; }
+.toastify.toast-error   { border-left-color: var(--pn-error) !important; }
+.toastify.toast-warning { border-left-color: var(--pn-warning) !important; }
 
 /* ---------- Leere Seiten ---------- */
 .empty-content__icon {
@@ -964,6 +1063,12 @@ progress {
   d: path("M8,3H16A5,5 0 0 1 21,8V16A5,5 0 0 1 16,21H8A5,5 0 0 1 3,16V8A5,5 0 0 1 8,3Z M7,11H17V13H7Z"); fill-rule: evenodd;
 }
 /* Mehrfachauswahl (NcSelect): das leere Suchfeld hinter den Einträgen ohne eigenen Rahmen */
+/* X in den Auswahl-Pills: Nextcloud gibt keine Farbe vor, der Browser nimmt sonst seine
+   Knopf-Schriftfarbe (je nach System weiß) – auf der hellen Pill unsichtbar */
+.v-select .vs__deselect,
+.v-select .vs__deselect .material-design-icon {
+  color: var(--vs-controls-color) !important;
+}
 .v-select .vs__selected-options .input-field__input,
 .v-select .vs__search {
   border-color: transparent !important;

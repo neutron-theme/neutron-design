@@ -1,9 +1,6 @@
 {
  "translations": {
   "Neutron Design": "Neutron Design",
-  "A calm, modern look for all users. Light or dark is each user's choice under Personal settings → Appearance and accessibility. Colour, logo and name come from the settings above.": "Ruhiges, modernes Design für alle Benutzer. Hell oder dunkel wählt jeder selbst unter Persönliche Einstellungen → Design und Barrierefreiheit. Farbe, Logo und Name kommen aus den Einstellungen oben.",
-  "Neutron violet comes with finely tuned shades.": "Neutron-Violett hat eigens abgestimmte Farbtöne.",
-  "Set Neutron violet as primary colour": "Neutron-Violett als Primärfarbe setzen",
   "Use Neutron Design": "Neutron Design verwenden",
   "Also on the login page and public shares": "Auch auf der Anmeldeseite und bei öffentlichen Freigaben",
   "Automatically add missing icons of new apps": "Fehlende Icons neuer Apps automatisch ergänzen",
@@ -30,7 +27,6 @@
   "Copy as JSON": "Als JSON kopieren",
   "Saving …": "Wird gespeichert …",
   "Saving failed.": "Speichern fehlgeschlagen.",
-  "Setting …": "Wird gesetzt …",
   "Failed: {error}": "Fehlgeschlagen: {error}",
   "Error {status}": "Fehler {status}",
   "Copied ✓": "Kopiert ✓",
@@ -52,7 +48,18 @@
   "Report on GitHub": "Auf GitHub melden",
   "Suggest on GitHub": "Auf GitHub vorschlagen",
   "Opens a pre-filled issue on GitHub. Nothing is sent until you submit it there.": "Öffnet einen vorausgefüllten Eintrag auf GitHub. Gesendet wird erst, wenn Sie ihn dort abschicken.",
-  "Missing or wrong icons can be reported to the Neutron Design project. The report opens on GitHub with the icon name and the versions of Nextcloud and Neutron Design – nothing else, and nothing is sent until you submit it there.": "Fehlende oder falsche Icons können Sie dem Projekt Neutron Design melden. Die Meldung öffnet sich auf GitHub mit dem Icon-Namen und den Versionen von Nextcloud und Neutron Design – sonst nichts, und gesendet wird erst, wenn Sie sie dort abschicken."
+  "Missing or wrong icons can be reported to the Neutron Design project. The report opens on GitHub with the icon name and the versions of Nextcloud and Neutron Design – nothing else, and nothing is sent until you submit it there.": "Fehlende oder falsche Icons können Sie dem Projekt Neutron Design melden. Die Meldung öffnet sich auf GitHub mit dem Icon-Namen und den Versionen von Nextcloud und Neutron Design – sonst nichts, und gesendet wird erst, wenn Sie sie dort abschicken.",
+  "Colour palette": "Farbpalette",
+  "Light": "Hell",
+  "Dark": "Dunkel",
+  "Palettes": "Paletten",
+  "Own colour": "Eigene Farbe",
+  "Own primary colour": "Eigene Hauptfarbe",
+  "Any colour you like. Nextcloud then calculates the shades itself, surfaces stay in the Neutron look.": "Eine beliebige Farbe. Nextcloud berechnet die Farbtöne dann selbst, die Flächen bleiben im Neutron-Look.",
+  "Applying …": "Wird angewendet …",
+  "Apply colours": "Anwenden",
+  "A palette also sets Nextcloud's primary and background colour for the whole instance. Users who picked their own colour under Appearance keep it.": "Eine Palette setzt auch Haupt- und Hintergrundfarbe von Nextcloud für die ganze Instanz. Wer unter „Aussehen“ eine eigene Farbe gewählt hat, behält sie.",
+  "Choose a colour palette for all users. Light or dark is each user's choice under Personal settings → Appearance and accessibility. Logo and name come from the settings above.": "Wählen Sie eine Farbpalette für alle Benutzer. Hell oder dunkel wählt jeder selbst unter Persönliche Einstellungen → Aussehen und Barrierefreiheit. Logo und Name kommen aus den Einstellungen oben."
  },
  "pluralForm": "nplurals=2; plural=(n != 1);"
 }

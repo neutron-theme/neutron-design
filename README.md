@@ -1,13 +1,16 @@
 # Neutron Design
 
-A calm, modern look for all of Nextcloud: rounded shapes, the Inter typeface,
-Lucide icons and smooth motion, in light and dark.
+A modern design for all of Nextcloud with seven harmonious colour palettes to
+choose from: rounded shapes, the Inter typeface, Lucide icons and smooth motion, in
+light and dark.
 
 Neutron Design is a Nextcloud app (`neutron_theme`). It restyles the whole
-interface – every app, the settings and the login page – while your logo, name and
-primary colour stay yours (*Administration → Theming*).
+interface – every app, the settings and the login page – and lets you pick its
+colours under *Administration → Theming*. Your logo and name stay yours.
 
 ![Neutron Design](screenshots/hero.jpg)
+
+![Seven palettes, light and dark](screenshots/palettes.jpg)
 
 ![Files in Neutron Design, light](screenshots/files-light.jpg)
 
@@ -18,8 +21,12 @@ primary colour stay yours (*Administration → Theming*).
 ## Features
 
 - **One look across all apps** – rounded panels, consistent spacing and navigation.
-- **Your colour** – follows the instance's primary colour. Neutron violet
-  (`#6D4AFF`) comes with finely tuned shades and can be set with one click.
+- **Seven colour palettes** – Neutron (violet), Midnight, Teal, Forest, Coral,
+  Magenta and Amber, each tuned for light and dark and checked for WCAG AA contrast.
+  The picker under *Administration → Theming* shows a live preview; applying a
+  palette also sets Nextcloud's primary and background colour, so clients match.
+- **Or your own colour** – any colour works; Nextcloud then calculates the shades.
+  Palettes live in `icons/palettes.json` and are checked by `icons/palettes.py`.
 - **Light and dark** – follows each user's choice, including system setting and
   high contrast.
 - **Inter typeface, bundled** – nothing is loaded from external servers.

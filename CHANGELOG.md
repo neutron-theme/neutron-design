@@ -6,6 +6,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-12
+
+### Added
+
+- Colour palette picker under Administration → Theming: vertical colour strips with a
+  live light/dark preview, a tab for an own colour, and an "Apply" button. Applying a
+  palette also sets Nextcloud's primary and background colour. Replaces the "Set Neutron
+  violet" button.
+- Colour palettes: besides Neutron (violet) there are *Midnight* (blue), *Teal*,
+  *Forest* (green) and the more expressive *Coral*, *Magenta* and *Amber*, each tuned
+  for light and dark mode, including surfaces, text, folders and the Talk home page. A
+  palette is used when Nextcloud's primary colour matches its accent (#0068E0, #0A7A65,
+  #006D44, #C42B3A, #B0186F, #C28400). Every palette is checked for WCAG AA contrast
+  during the build.
+
+### Changed
+
+- New store image and a palette overview screenshot showing all seven palettes.
+- App description, README and the intro under Administration → Theming now present
+  Neutron Design as a design with selectable colour palettes, not a single look.
+- All colours of the design are now defined once as palette variables.
+- Dark mode: primary buttons in Neutron violet are slightly darker (#7454FF), so
+  white text meets the WCAG AA contrast ratio.
+
+### Fixed
+
+- The unread dot on the notification bell was white and invisible on the light header;
+  it now uses the accent colour.
+- The "×" in selection pills (e.g. the update notification groups under Administration →
+  Overview) could be white on the light pill; it now uses the text colour.
+- Flow (Settings → Flow): cards of apps such as Talk were Nextcloud blue; they now use
+  the accent colour, with the app icon drawn dark where the palette has dark button text.
+- Teams: the title and subtitle in the banner were hard to read (dark grey on the accent
+  colour). They now use the accent's text colour, the button is inverted, and the blue
+  illustration is tinted to match the palette.
+- Without a custom logo, Nextcloud's default logo (white) was almost invisible on the
+  light header; it is now drawn in the text colour. Custom logos are unchanged.
+- With the theme "System default" in dark mode (and on the dark login page) two hover
+  colours still used the light values.
+
 ## [2.0.5] - 2026-12-12
 
 ### Fixed
@@ -87,7 +127,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/neutron-theme/neutron-design/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/neutron-theme/neutron-design/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/neutron-theme/neutron-design/compare/v2.0.2...v2.0.3

@@ -7,6 +7,7 @@ namespace OCA\NeutronTheme\Settings;
 use OCA\NeutronTheme\AppInfo\Application;
 use OCA\NeutronTheme\Service\Coverage;
 use OCA\NeutronTheme\Service\IconHealer;
+use OCA\NeutronTheme\Service\Palettes;
 use OCA\NeutronTheme\Service\Settings;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -29,6 +30,7 @@ class Admin implements ISettings {
 		private IURLGenerator $urlGenerator,
 		private IDateTimeFormatter $dateTimeFormatter,
 		private IAppManager $appManager,
+		private Palettes $palettes,
 	) {
 	}
 
@@ -81,11 +83,14 @@ class Admin implements ISettings {
 		}
 		unset($row);
 
+		$primary = $this->adminPrimary();
 		return new TemplateResponse(Application::APP_ID, 'admin', [
 			'enabled' => $this->settings->isEnabled(),
 			'guest' => $this->settings->isGuestEnabled(),
 			'heal' => $this->settings->isHealEnabled(),
-			'isViolet' => $this->adminPrimaryIsViolet(),
+			'palettes' => $this->palettes->all(),
+			'primary' => $primary,
+			'currentPalette' => $this->palettes->forColor($primary) ?? '',
 			'rows' => array_values($rows),
 			'apps' => $result['apps'] ?? [],
 			'settingsIcons' => $result['settings'] ?? [],
@@ -127,13 +132,13 @@ class Admin implements ISettings {
 	}
 
 	/** Primärfarbe der Instanz (Admin-Einstellung, nicht die eines Benutzers) */
-	private function adminPrimaryIsViolet(): bool {
+	/** Hauptfarbe der Instanz (nicht die eines einzelnen Benutzers). */
+	private function adminPrimary(): string {
 		try {
-			$color = \OCP\Server::get(\OCA\Theming\ThemingDefaults::class)->getDefaultColorPrimary();
+			return strtolower(\OCP\Server::get(\OCA\Theming\ThemingDefaults::class)->getDefaultColorPrimary());
 		} catch (\Throwable) {
-			return true;                       // im Zweifel keinen Knopf zeigen
+			return '';
 		}
-		return strtolower($color) === '#6d4aff';
 	}
 
 	public function getSection(): string {

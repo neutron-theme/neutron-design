@@ -130,14 +130,68 @@ violet_rules.append(f"html:root {{ --original-icon-folder-dark: url({IMG_WEB}/co
                     f"--original-icon-folder-white: url({IMG_WEB}/core/filetypes/folder.svg); }}")
 # Talk-Startseite: die Karten-Bilder (img/dashboard/*.webp) sind fest blau; Farbton zu Neutron-Violett drehen
 violet_rules.append(".talk-dashboard-wrapper .dashboard-section::before { filter: hue-rotate(42deg) saturate(1.05); }")
-# neutron-images.css und neutron-violet.css werden über eine Route ausgeliefert,
+# Teams-Banner: das Bild (teams-illustration.svg) ist fest blau; gleicher Farbton wie bei Talk
+violet_rules.append('[class*="home-view__banner-illustration-image"] { filter: hue-rotate(42deg) saturate(1.05); }')
+# neutron-images.css und neutron-palette-*.css werden über eine Route ausgeliefert,
 # die __NEUTRON_IMG__ durch den echten Pfad ersetzt (ImagesCssController).
 with open(out("css/neutron-images.css"), "w", encoding="utf-8") as f:
     f.write("\n".join(rules) + "\n")
-violet_css = ["/* Neutron-Design: abgestimmte Violett-Palette – nur geladen, wenn die Primärfarbe #6D4AFF ist */"]
-violet_css += [p.replace("url(../img/", f"url({IMG_WEB}/") for p in violet_parts] + violet_rules
-with open(out("css/neutron-violet.css"), "w", encoding="utf-8") as f:
-    f.write("\n".join(violet_css) + "\n")
+# ---------- Farbpaletten (Theme-Engine, siehe plan-theme-engine.md) ----------
+# palettes.json: je Palette die Rohwerte für Hell und Dunkel. Der Bau prüft den Kontrast
+# (WCAG AA) und schreibt je Palette css/neutron-palette-<id>.css: Rohwerte + die
+# @violett-Teile (Zuordnung zu Nextclouds --color-primary-*, Ordner, Talk-Bilder).
+# Geladen wird eine Palette, wenn Nextclouds Hauptfarbe ihrem Akzent (light.element) entspricht.
+sys.path.insert(0, GEN)
+import palettes as _pal
+PALETTES = _pal.load()
+for _p in PALETTES:
+    _bad = _pal.check(_p)
+    if _bad:
+        raise SystemExit(f"Palette {_p['id']}: Kontrast zu gering: " +
+                         "; ".join(f"{m} {w} {r:.2f} < {n}" for m, w, r, n in _bad))
+# Standardwerte in neutron.css (gelten bei jeder anderen Hauptfarbe) = Palette „neutron“
+_base = open(out("css/neutron.css"), encoding="utf-8").read()
+_neutron = next(p for p in PALETTES if p["id"] == "neutron")
+for _mode, _k in (("light", "l"), ("dark", "d")):
+    for _role in ("shell", "panel", "weak", "border", "text", "text-weak"):
+        _want = _neutron[_mode][_role].lower()
+        _m = re.search(rf"--pn-{_k}-{_role}:\s*(#[0-9a-fA-F]+)", _base)
+        if not _m or _m.group(1).lower() != _want:
+            raise SystemExit(f"neutron.css --pn-{_k}-{_role} weicht von palettes.json ab ({_want})")
+FOLDER_DARK = ("#5b38f0", "#9b82ff", "#7b5cff")      # Farben im Ordner-Symbol (build.py)
+FOLDER_LIGHT = ("#b9a8ff", "#d6cdff", "#c3b5ff")
+template = [p.replace("url(../img/", f"url({IMG_WEB}/") for p in violet_parts] + violet_rules
+palette_index = []
+for p in PALETTES:
+    pid = p["id"]
+    raw = []
+    for mode, k in (("light", "l"), ("dark", "d")):
+        raw += [f"--pn-{k}-{role}: {p[mode][role]};" for role in _pal.ROLES]
+        # Weiße Symbole auf dem Akzent: bei dunkler Knopfschrift abdunkeln (Ablauf-Karten u. a.)
+        raw.append(f"--pn-{k}-on-accent-filter: "
+                   + ("none;" if _pal.contrast(p[mode]["on-accent"], "#000000") > 10 else "brightness(0);"))
+    raw.append(f"--pn-accent-2: {p['accent2']};")
+    body = "\n".join(template).replace("hue-rotate(42deg)", f"hue-rotate({p['talk_hue']}deg)")
+    if "folder" in p:                                  # Ordner-Symbole in den Farben der Palette
+        src_dir = os.path.join(APP, "img/core/filetypes")
+        for fn in sorted(os.listdir(src_dir)):
+            if fn.startswith("folder") and fn.endswith(".svg"):
+                svg = open(os.path.join(src_dir, fn), encoding="utf-8").read()
+                for a, b in zip(FOLDER_DARK + FOLDER_LIGHT, p["folder"] + p["folder_light"]):
+                    svg = svg.replace(a, b)
+                with open(out(f"img/palettes/{pid}/{fn}"), "w", encoding="utf-8") as f:
+                    f.write(svg)
+        body = body.replace(f"{IMG_WEB}/core/filetypes/folder", f"{IMG_WEB}/palettes/{pid}/folder")
+    with open(out(f"css/neutron-palette-{pid}.css"), "w", encoding="utf-8") as f:
+        f.write(f"/* Neutron-Design: Palette „{p['name']['de']}“ – geladen, wenn die Hauptfarbe {p['light']['element']} ist */\n"
+                + "html:root { " + " ".join(raw) + " }\n" + body + "\n")
+    # Farbstreifen der Auswahl (wie Android): Akzent hell/dunkel, zweiter Akzent, sanft, Flächen
+    palette_index.append({"id": pid, "name": p["name"], "primary": p["light"]["element"].lower(),
+                          "swatch": [p["light"]["element"], p["dark"]["primary"], p["accent2"],
+                                     p["light"]["soft"], p["light"]["shell"], p["dark"]["shell"]],
+                          "light": p["light"], "dark": p["dark"]})
+with open(out("data/palettes.json"), "w", encoding="utf-8") as f:
+    json.dump(palette_index, f, ensure_ascii=False, indent=1)
 
 # ---------- JS: Dateityp-Liste einsetzen ----------
 ftypes = sorted(fn[:-4] for fn in os.listdir(os.path.join(APP, "img/core/filetypes")) if fn.endswith(".svg"))

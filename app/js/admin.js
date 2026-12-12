@@ -60,18 +60,103 @@
 			})
 		})
 
-		// --- Neutron-Violett als Primärfarbe setzen ---
-		const violet = document.getElementById('neutron-violet')
-		if (violet) {
-			violet.addEventListener('click', function () {
-				violet.disabled = true
-				violet.textContent = tr('Setting …')
-				post('/settings/violet', {}).then(function () { location.reload() }).catch(function (e) {
-					violet.disabled = false
-					violet.textContent = tr('Set Neutron violet as primary colour')
+		// --- Farbpalette (wie die Android-Farbpalette): wählen, Vorschau, anwenden ---
+		const pal = document.getElementById('neutron-palette')
+		if (pal) {
+			const palettes = JSON.parse(pal.dataset.palettes || '[]')
+			const byId = {}
+			palettes.forEach(function (p) { byId[p.id] = p })
+			const apply = document.getElementById('neutron-pal-apply')
+			const custom = document.getElementById('neutron-custom-color')
+			const tabs = pal.querySelectorAll('.neutron-pal-tab')
+			const initial = { tab: pal.dataset.current ? 'palettes' : 'custom', id: pal.dataset.current, color: pal.dataset.primary }
+			let choice = { tab: initial.tab, id: initial.id, color: initial.color }
+
+			// Vorschau: Rollenfarben der Palette auf die Mini-Ansichten (Hell/Dunkel)
+			const ROLES = ['shell', 'panel', 'border', 'text', 'text-weak', 'element', 'on-accent', 'soft', 'soft-text', 'primary']
+			function preview() {
+				pal.querySelectorAll('.neutron-pal-preview').forEach(function (box) {
+					const mode = box.classList.contains('neutron-pal-preview--dark') ? 'dark' : 'light'
+					const p = choice.tab === 'palettes' ? byId[choice.id] : null
+					ROLES.forEach(function (r) {
+						if (p) {
+							box.style.setProperty('--np-' + r, p[mode][r])
+						} else {
+							box.style.removeProperty('--np-' + r)       // Neutron-Flächen (CSS-Standard)
+						}
+					})
+					if (!p) {                                         // eigene Farbe als Akzent
+						box.style.setProperty('--np-element', choice.color)
+						box.style.setProperty('--np-primary', choice.color)
+						box.style.setProperty('--np-soft', 'color-mix(in srgb, ' + choice.color + ' 18%, var(--np-panel))')
+						box.style.setProperty('--np-soft-text', choice.color)
+					}
+				})
+			}
+			function changed() {
+				return choice.tab === 'palettes'
+					? !!choice.id && choice.id !== initial.id
+					: !!choice.color && (initial.tab !== 'custom' || choice.color !== initial.color)
+			}
+			function update() {
+				pal.querySelectorAll('.neutron-pal').forEach(function (b) {
+					b.setAttribute('aria-checked', String(choice.tab === 'palettes' && b.dataset.id === choice.id))
+				})
+				tabs.forEach(function (t) {
+					const on = t.id === 'neutron-tab-' + choice.tab
+					t.setAttribute('aria-selected', String(on))
+					document.getElementById(t.getAttribute('aria-controls')).hidden = !on
+				})
+				apply.disabled = !changed()
+				preview()
+			}
+			tabs.forEach(function (t) {
+				t.addEventListener('click', function () {
+					choice.tab = t.id === 'neutron-tab-palettes' ? 'palettes' : 'custom'
+					update()
+				})
+			})
+			pal.querySelectorAll('.neutron-pal').forEach(function (b) {
+				b.addEventListener('click', function () {
+					choice.id = b.dataset.id
+					update()
+				})
+			})
+			// Pfeiltasten in der Palettenreihe (radiogroup)
+			pal.querySelector('.neutron-pal-list').addEventListener('keydown', function (e) {
+				const items = Array.from(pal.querySelectorAll('.neutron-pal'))
+				const k = items.indexOf(document.activeElement)
+				const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+				if (k === -1 || !step) {
+					return
+				}
+				e.preventDefault()
+				const next = items[(k + step + items.length) % items.length]
+				next.focus()
+				next.click()
+			})
+			if (custom) {
+				custom.addEventListener('input', function () {
+					choice.color = custom.value.toLowerCase()
+					update()
+				})
+			}
+			apply.addEventListener('click', function () {
+				apply.disabled = true
+				apply.textContent = tr('Applying …')
+				const req = choice.tab === 'palettes'
+					? post('/settings/palette', { id: choice.id })
+					: post('/settings/color', { color: choice.color })
+				req.then(function () { location.reload() }).catch(function (e) {
+					apply.textContent = tr('Apply colours')
+					apply.disabled = false
 					status.textContent = tr('Failed: {error}', { error: e.message })
 				})
 			})
+			if (!choice.id && palettes.length) {
+				choice.id = ''                                    // nichts vorausgewählt
+			}
+			update()
 		}
 
 		// --- Durchsicht: Passt / Original behalten / Zurücksetzen ---

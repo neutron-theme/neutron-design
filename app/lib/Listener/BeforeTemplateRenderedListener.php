@@ -7,6 +7,7 @@ namespace OCA\NeutronTheme\Listener;
 use OCA\NeutronTheme\AppInfo\Application;
 use OCA\NeutronTheme\Controller\ImagesCssController;
 use OCA\NeutronTheme\Service\IconHealer;
+use OCA\NeutronTheme\Service\Palettes;
 use OCA\NeutronTheme\Service\Settings;
 use OCP\AppFramework\Http\Events\BeforeLoginTemplateRenderedEvent;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
@@ -26,7 +27,7 @@ use OCP\Util;
 class BeforeTemplateRenderedListener implements IEventListener {
 	/** Reihenfolge zählt: Grund-Design zuerst, Icons danach. */
 	private const STYLES = ['neutron', 'neutron-icons'];
-	/** Neutron-Violett: dafür gibt es eine fein abgestimmte Palette (css/neutron-violet.css) */
+	/** Neutron-Violett (Akzent der Standard-Palette „neutron“) */
 	public const VIOLET = '#6d4aff';
 
 	private static bool $added = false;
@@ -35,6 +36,7 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		private Settings $settings,
 		private IURLGenerator $urlGenerator,
 		private IconHealer $healer,
+		private Palettes $palettes,
 		private Defaults $defaults,
 	) {
 	}
@@ -59,11 +61,12 @@ class BeforeTemplateRenderedListener implements IEventListener {
 		foreach (self::STYLES as $name) {
 			$this->addStylesheet($name);
 		}
-		// Bildersetzung (Pfad zur Laufzeit) und – nur bei Neutron-Violett – die abgestimmte Palette.
-		// getColorPrimary() berücksichtigt auch eine vom Benutzer selbst gewählte Farbe.
+		// Bildersetzung (Pfad zur Laufzeit) und die Farbpalette, deren Akzent der Hauptfarbe
+		// entspricht. getColorPrimary() berücksichtigt auch eine vom Benutzer selbst gewählte Farbe.
 		$parts = ['images'];
-		if (strtolower($this->defaults->getColorPrimary()) === self::VIOLET) {
-			$parts[] = 'violet';
+		$palette = $this->palettes->forColor($this->defaults->getColorPrimary());
+		if ($palette !== null) {
+			$parts[] = 'palette-' . $palette;
 		}
 		foreach ($parts as $name) {
 			$href = ImagesCssController::url($this->urlGenerator, $name);

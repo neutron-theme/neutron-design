@@ -165,6 +165,17 @@
 		})()
 	}
 
+	// 5) Standard-Logo von Nextcloud (weiß, für farbige Kopfzeilen gedacht): Auf der hellen
+	//    Neutron-Kopfzeile wäre es unsichtbar. Nur dieses Logo wird markiert und per CSS in
+	//    der Textfarbe gezeichnet; eigene Logos bleiben unverändert.
+	document.querySelectorAll('#header .logo, body#body-login .logo').forEach(function (logo) {
+		const bg = getComputedStyle(logo).backgroundImage
+		if (bg.indexOf('/core/img/logo/logo.svg') !== -1) {
+			logo.style.setProperty('--pn-logo', bg)
+			logo.classList.add('neutron-default-logo')
+		}
+	})
+
 	document.addEventListener('load', function (e) {
 		const img = e.target
 		if (img instanceof HTMLImageElement && img.classList.contains('files-list__row-icon-preview')) {

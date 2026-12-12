@@ -1,0 +1,349 @@
+[
+ {
+  "id": "neutron",
+  "name": {
+   "de": "Neutron",
+   "en": "Neutron"
+  },
+  "light": {
+   "shell": "#f4f2ef",
+   "panel": "#ffffff",
+   "weak": "#f1eef9",
+   "border": "#e6e3ee",
+   "text": "#0c0c14",
+   "text-weak": "#5c5958",
+   "primary": "#6d4aff",
+   "primary-hover": "#7c5cff",
+   "element": "#6d4aff",
+   "element-hover": "#5b38f0",
+   "on-accent": "#ffffff",
+   "soft": "#ece8ff",
+   "soft-hover": "#e1dbff",
+   "soft-text": "#4a2fd1"
+  },
+  "dark": {
+   "shell": "#16141c",
+   "panel": "#1f1d27",
+   "weak": "#2a2734",
+   "border": "#34313f",
+   "text": "#f2f1f7",
+   "text-weak": "#a9a6b8",
+   "primary": "#8a6eff",
+   "primary-hover": "#9b82ff",
+   "element": "#7454ff",
+   "element-hover": "#6d4aff",
+   "on-accent": "#ffffff",
+   "soft": "#2d2547",
+   "soft-hover": "#372d58",
+   "soft-text": "#c9bcff"
+  },
+  "accent2": "#c06bff",
+  "talk_hue": 42
+ },
+ {
+  "id": "mitternacht",
+  "name": {
+   "de": "Mitternacht",
+   "en": "Midnight"
+  },
+  "light": {
+   "shell": "#eff3f8",
+   "panel": "#ffffff",
+   "weak": "#e9eff7",
+   "border": "#dbe3ee",
+   "text": "#0a1424",
+   "text-weak": "#4f5b6b",
+   "primary": "#0068e0",
+   "primary-hover": "#1a7bf0",
+   "element": "#0068e0",
+   "element-hover": "#0056bd",
+   "on-accent": "#ffffff",
+   "soft": "#e3eeff",
+   "soft-hover": "#d3e4ff",
+   "soft-text": "#0048a3"
+  },
+  "dark": {
+   "shell": "#050f1e",
+   "panel": "#0c1829",
+   "weak": "#142236",
+   "border": "#1f2f46",
+   "text": "#eef3fa",
+   "text-weak": "#9aa9be",
+   "primary": "#4c9bff",
+   "primary-hover": "#6aacff",
+   "element": "#2f86ff",
+   "element-hover": "#4c9bff",
+   "on-accent": "#04101f",
+   "soft": "#10284a",
+   "soft-hover": "#16335c",
+   "soft-text": "#a9cdff"
+  },
+  "accent2": "#00e89d",
+  "folder": [
+   "#0056bd",
+   "#6aacff",
+   "#2f86ff"
+  ],
+  "folder_light": [
+   "#9cc4f5",
+   "#c9def9",
+   "#b2d1f7"
+  ],
+  "talk_hue": 2
+ },
+ {
+  "id": "petrol",
+  "name": {
+   "de": "Petrol",
+   "en": "Teal"
+  },
+  "light": {
+   "shell": "#f1f4f3",
+   "panel": "#ffffff",
+   "weak": "#e9f1ef",
+   "border": "#dce5e2",
+   "text": "#0a1210",
+   "text-weak": "#4f5b58",
+   "primary": "#0a7a65",
+   "primary-hover": "#0b8a72",
+   "element": "#0a7a65",
+   "element-hover": "#086553",
+   "on-accent": "#ffffff",
+   "soft": "#ddf1ec",
+   "soft-hover": "#cce9e2",
+   "soft-text": "#075a4a"
+  },
+  "dark": {
+   "shell": "#080808",
+   "panel": "#121413",
+   "weak": "#1b1f1e",
+   "border": "#262c2a",
+   "text": "#eef3f1",
+   "text-weak": "#9fb0ab",
+   "primary": "#2fbf9f",
+   "primary-hover": "#4ccdb0",
+   "element": "#2fbf9f",
+   "element-hover": "#4ccdb0",
+   "on-accent": "#04110e",
+   "soft": "#0f2a24",
+   "soft-hover": "#14362e",
+   "soft-text": "#9ee6d4"
+  },
+  "accent2": "#2f8e8f",
+  "folder": [
+   "#086553",
+   "#4ccdb0",
+   "#2fbf9f"
+  ],
+  "folder_light": [
+   "#9fd6c9",
+   "#cbe9e2",
+   "#b4e0d6"
+  ],
+  "talk_hue": -40
+ },
+ {
+  "id": "wald",
+  "name": {
+   "de": "Wald",
+   "en": "Forest"
+  },
+  "light": {
+   "shell": "#f0eee6",
+   "panel": "#fbfaf6",
+   "weak": "#ecebe2",
+   "border": "#dfddd2",
+   "text": "#1f1f1f",
+   "text-weak": "#5a5a52",
+   "primary": "#006d44",
+   "primary-hover": "#0a7d51",
+   "element": "#006d44",
+   "element-hover": "#005836",
+   "on-accent": "#ffffff",
+   "soft": "#dcefe4",
+   "soft-hover": "#cbe6d6",
+   "soft-text": "#00522f"
+  },
+  "dark": {
+   "shell": "#141512",
+   "panel": "#1c1d19",
+   "weak": "#252721",
+   "border": "#30322b",
+   "text": "#f0efe8",
+   "text-weak": "#aaa99c",
+   "primary": "#4cbf86",
+   "primary-hover": "#66cc98",
+   "element": "#3fb27a",
+   "element-hover": "#4cbf86",
+   "on-accent": "#06140d",
+   "soft": "#1b3326",
+   "soft-hover": "#223f2f",
+   "soft-text": "#a8e3c4"
+  },
+  "accent2": "#ffb43b",
+  "folder": [
+   "#005836",
+   "#66cc98",
+   "#3fb27a"
+  ],
+  "folder_light": [
+   "#a3d3b8",
+   "#cde8d8",
+   "#b7ddc8"
+  ],
+  "talk_hue": -52
+ },
+ {
+  "id": "koralle",
+  "name": {
+   "de": "Koralle",
+   "en": "Coral"
+  },
+  "light": {
+   "shell": "#f8f1ef",
+   "panel": "#ffffff",
+   "weak": "#f9ebe8",
+   "border": "#eddcd8",
+   "text": "#1a0f12",
+   "text-weak": "#6b5559",
+   "primary": "#c42b3a",
+   "primary-hover": "#d8404d",
+   "element": "#c42b3a",
+   "element-hover": "#a8202f",
+   "on-accent": "#ffffff",
+   "soft": "#fde6e6",
+   "soft-hover": "#fbd5d6",
+   "soft-text": "#9a1b2a"
+  },
+  "dark": {
+   "shell": "#0b1220",
+   "panel": "#131c2e",
+   "weak": "#1b2539",
+   "border": "#263249",
+   "text": "#f3f1f4",
+   "text-weak": "#a3a9b8",
+   "primary": "#ff7a7f",
+   "primary-hover": "#ff9498",
+   "element": "#ff6b6f",
+   "element-hover": "#ff8589",
+   "on-accent": "#1a0507",
+   "soft": "#3a1a24",
+   "soft-hover": "#47202c",
+   "soft-text": "#ffc2c4"
+  },
+  "accent2": "#ffb199",
+  "folder": [
+   "#a8202f",
+   "#ff9498",
+   "#ff6b6f"
+  ],
+  "folder_light": [
+   "#f2b0b4",
+   "#f9d6d8",
+   "#f5c2c5"
+  ],
+  "talk_hue": 143
+ },
+ {
+  "id": "magenta",
+  "name": {
+   "de": "Magenta",
+   "en": "Magenta"
+  },
+  "light": {
+   "shell": "#f7f0f4",
+   "panel": "#ffffff",
+   "weak": "#f7e9f1",
+   "border": "#ecdbe5",
+   "text": "#1a0c15",
+   "text-weak": "#6a5262",
+   "primary": "#b0186f",
+   "primary-hover": "#c42a82",
+   "element": "#b0186f",
+   "element-hover": "#93125c",
+   "on-accent": "#ffffff",
+   "soft": "#fbe3f0",
+   "soft-hover": "#f7d1e6",
+   "soft-text": "#8c1059"
+  },
+  "dark": {
+   "shell": "#160b14",
+   "panel": "#20121d",
+   "weak": "#2a1927",
+   "border": "#3a2436",
+   "text": "#f6eef4",
+   "text-weak": "#b39fae",
+   "primary": "#ff6fbf",
+   "primary-hover": "#ff8ccb",
+   "element": "#ff5cae",
+   "element-hover": "#ff7dbd",
+   "on-accent": "#22041a",
+   "soft": "#3d1634",
+   "soft-hover": "#4a1c3f",
+   "soft-text": "#ffbfe0"
+  },
+  "accent2": "#ff9f1c",
+  "folder": [
+   "#93125c",
+   "#ff8ccb",
+   "#ff5cae"
+  ],
+  "folder_light": [
+   "#efaed2",
+   "#f8d5e8",
+   "#f3c1dd"
+  ],
+  "talk_hue": 115
+ },
+ {
+  "id": "bernstein",
+  "name": {
+   "de": "Bernstein",
+   "en": "Amber"
+  },
+  "light": {
+   "shell": "#f6f3ec",
+   "panel": "#ffffff",
+   "weak": "#f4efe2",
+   "border": "#e7e0cf",
+   "text": "#16130c",
+   "text-weak": "#615a4b",
+   "primary": "#a87400",
+   "primary-hover": "#8f6200",
+   "element": "#c28400",
+   "element-hover": "#ad7600",
+   "on-accent": "#1a1400",
+   "soft": "#fdf1c9",
+   "soft-hover": "#fbe7a6",
+   "soft-text": "#6b4a00"
+  },
+  "dark": {
+   "shell": "#121212",
+   "panel": "#1c1c1e",
+   "weak": "#262628",
+   "border": "#333336",
+   "text": "#f4f2ec",
+   "text-weak": "#aaa69b",
+   "primary": "#ffc93d",
+   "primary-hover": "#ffd566",
+   "element": "#ffc21a",
+   "element-hover": "#ffd04d",
+   "on-accent": "#1a1400",
+   "soft": "#3a3015",
+   "soft-hover": "#46391a",
+   "soft-text": "#ffe08a"
+  },
+  "accent2": "#ff5c39",
+  "folder": [
+   "#ad7600",
+   "#ffd566",
+   "#ffc21a"
+  ],
+  "folder_light": [
+   "#ead08a",
+   "#f5e6bd",
+   "#efdaa3"
+  ],
+  "talk_hue": -170
+ }
+]

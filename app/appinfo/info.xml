@@ -3,20 +3,28 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>neutron_theme</id>
     <name>Neutron Design</name>
-    <summary>A calm, modern look for all of Nextcloud: rounded shapes, Inter, Lucide icons and smooth motion, in light and dark.</summary>
-    <summary lang="de">Ruhiges, modernes Aussehen für ganz Nextcloud: runde Formen, Inter, Lucide-Icons, weiche Bewegungen, hell und dunkel.</summary>
+    <summary>A modern design for all of Nextcloud with seven harmonious colour palettes to choose from: rounded shapes, Inter, Lucide icons and smooth motion, in light and dark.</summary>
+    <summary lang="de">Modernes Design für ganz Nextcloud mit sieben aufeinander abgestimmten Farbpaletten zur Auswahl: runde Formen, Inter, Lucide-Icons, weiche Bewegungen, hell und dunkel.</summary>
     <description><![CDATA[
-Neutron Design gives your whole Nextcloud a calm, modern and consistent look – not
-just a few colours, but shapes, type, icons and motion, across every app.
+Neutron Design gives your whole Nextcloud a modern, consistent look – and lets you
+choose its colours. Pick one of seven harmonious palettes, from calm violet and
+midnight blue to expressive coral or amber, and the entire interface follows:
+surfaces, text, buttons, folders and illustrations, in light and dark. Not just a few
+colours, but shapes, type, icons and motion, across every app.
 
 ### What you get
 
 - **One look across all apps** – Files, Photos, Calendar, Contacts, Deck, Notes,
   Tasks, Activity, the dashboard, settings and the login page share the same
   rounded panels, spacing and navigation.
-- **Your colour, your brand** – Neutron uses the primary colour you set under
-  *Administration → Theming*, so logo, name and colour stay yours. Prefer the
-  signature violet? One switch turns it on.
+- **Seven colour palettes** – Neutron (violet), Midnight, Teal, Forest, Coral,
+  Magenta and Amber. Choose one under *Administration → Theming* with a live preview
+  for light and dark. Each palette is tuned as a whole – surfaces, text, accents,
+  folders and illustrations – and checked for WCAG AA contrast.
+- **Coherent everywhere** – applying a palette also sets Nextcloud's primary and
+  background colour, so the desktop and mobile clients match.
+- **Or your own brand colour** – pick any colour instead; logo and name always stay
+  yours.
 - **Light and dark** – follows each user's choice under *Appearance and
   accessibility*, including the system setting and high contrast.
 - **Inter typeface, bundled** – a clear, highly legible font that ships with the app.
@@ -48,18 +56,26 @@ just a few colours, but shapes, type, icons and motion, across every app.
 Icons: Lucide (ISC). Font: Inter (SIL Open Font License 1.1).
     ]]></description>
     <description lang="de"><![CDATA[
-Neutron Design gibt deiner ganzen Nextcloud ein ruhiges, modernes und einheitliches
-Erscheinungsbild. Es ändert nicht nur ein paar Farben, sondern Formen, Schrift, Icons
-und Bewegung, und zwar in jeder App.
+Neutron Design gibt deiner ganzen Nextcloud ein modernes, einheitliches
+Erscheinungsbild, und du wählst die Farben. Such dir eine von sieben aufeinander
+abgestimmten Paletten aus, vom ruhigen Violett und Mitternachtsblau bis zu kräftiger
+Koralle oder Bernstein, und die ganze Oberfläche passt sich an: Flächen, Schrift,
+Knöpfe, Ordner und Illustrationen, hell und dunkel. Es ändert nicht nur ein paar
+Farben, sondern Formen, Schrift, Icons und Bewegung, und zwar in jeder App.
 
 ### Was du bekommst
 
 - **Ein Look für alle Apps:** Dateien, Fotos, Kalender, Kontakte, Deck, Notizen,
   Aufgaben, Aktivität, das Dashboard, die Einstellungen und die Anmeldeseite haben
   dieselben abgerundeten Flächen, Abstände und dieselbe Navigation.
-- **Deine Farbe, deine Marke:** Neutron nutzt die Primärfarbe aus *Verwaltung →
-  Design*. Logo, Name und Farbe bleiben deine. Lieber das typische Violett? Ein
-  Schalter genügt.
+- **Sieben Farbpaletten:** Neutron (Violett), Mitternacht, Petrol, Wald, Koralle,
+  Magenta und Bernstein. Die Auswahl unter *Verwaltung → Design* zeigt vorab, wie es
+  hell und dunkel aussieht. Jede Palette ist als Ganzes abgestimmt (Flächen, Schrift,
+  Akzente, Ordner und Illustrationen) und auf Kontrast nach WCAG AA geprüft.
+- **Überall stimmig:** Eine Palette setzt auch die Haupt- und Hintergrundfarbe von
+  Nextcloud, damit die Desktop- und Handy-Apps dazu passen.
+- **Oder deine eigene Markenfarbe:** Statt einer Palette geht auch jede beliebige
+  Farbe. Logo und Name bleiben immer deine.
 - **Hell und dunkel:** folgt der Wahl jedes Benutzers unter *Aussehen und
   Barrierefreiheit*, auch der Systemeinstellung und dem hohen Kontrast.
 - **Schrift Inter, mitgeliefert:** gut lesbar, Teil der App. Nichts wird von fremden
@@ -94,7 +110,7 @@ und Bewegung, und zwar in jeder App.
 
 Icons: Lucide (ISC). Schrift: Inter (SIL Open Font License 1.1).
     ]]></description>
-    <version>2.0.5</version>
+    <version>2.1.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="neutron.theme@gmail.com">Neutron Design</author>
     <namespace>NeutronTheme</namespace>
@@ -103,6 +119,7 @@ Icons: Lucide (ISC). Schrift: Inter (SIL Open Font License 1.1).
     <bugs>https://github.com/neutron-theme/neutron-design/issues</bugs>
     <repository type="git">https://github.com/neutron-theme/neutron-design.git</repository>
     <screenshot small-thumbnail="https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/hero-small.jpg">https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/hero.jpg</screenshot>
+    <screenshot>https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/palettes.jpg</screenshot>
     <screenshot>https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/files-light.jpg</screenshot>
     <screenshot>https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/files-dark.jpg</screenshot>
     <screenshot>https://raw.githubusercontent.com/neutron-theme/neutron-design/main/screenshots/calendar-dark.jpg</screenshot>

@@ -13,15 +13,71 @@ $preview = static fn (string $name): string => str_replace('NAME', rawurlencode(
 <div id="neutron-theme-settings" class="section" data-preview-base="<?php p($_['previewBase']); ?>">
 	<h2><?php p($l->t('Neutron Design')); ?></h2>
 	<p class="settings-hint">
-		<?php p($l->t('A calm, modern look for all users. Light or dark is each user\'s choice under Personal settings → Appearance and accessibility. Colour, logo and name come from the settings above.')); ?>
+		<?php p($l->t('Choose a colour palette for all users. Light or dark is each user\'s choice under Personal settings → Appearance and accessibility. Logo and name come from the settings above.')); ?>
 	</p>
-	<?php if (!$_['isViolet']) { ?>
-		<p class="neutron-violet-row">
-			<span class="neutron-swatch" style="background: #6D4AFF" aria-hidden="true"></span>
-			<span><?php p($l->t('Neutron violet comes with finely tuned shades.')); ?></span>
-			<button type="button" class="button" id="neutron-violet"><?php p($l->t('Set Neutron violet as primary colour')); ?></button>
+	<h3 id="neutron-palette-title"><?php p($l->t('Colour palette')); ?></h3>
+	<div class="neutron-palette" id="neutron-palette"
+		data-palettes="<?php p(json_encode($_['palettes'])); ?>"
+		data-current="<?php p($_['currentPalette']); ?>"
+		data-primary="<?php p($_['primary']); ?>">
+		<div class="neutron-pal-previews" aria-hidden="true">
+			<?php foreach (['light' => $l->t('Light'), 'dark' => $l->t('Dark')] as $mode => $label) { ?>
+				<div class="neutron-pal-preview neutron-pal-preview--<?php p($mode); ?>">
+					<div class="np-head"><span class="np-logo"></span><span class="np-line np-line--short"></span></div>
+					<div class="np-body">
+						<div class="np-side">
+							<span class="np-nav np-nav--active"></span><span class="np-nav"></span><span class="np-nav"></span><span class="np-nav"></span>
+						</div>
+						<div class="np-main">
+							<div class="np-bar"><span class="np-btn"></span><span class="np-chip"></span><span class="np-chip"></span></div>
+							<?php for ($n = 0; $n < 3; $n++) { ?>
+								<div class="np-row"><span class="np-folder"></span><span class="np-line"></span></div>
+							<?php } ?>
+						</div>
+					</div>
+					<span class="np-label"><?php p($label); ?></span>
+				</div>
+			<?php } ?>
+		</div>
+
+		<div class="neutron-pal-card">
+			<div class="neutron-pal-tabs" role="tablist">
+				<button type="button" role="tab" class="neutron-pal-tab" id="neutron-tab-palettes" aria-controls="neutron-panel-palettes"
+					aria-selected="<?php p($_['currentPalette'] !== '' ? 'true' : 'false'); ?>"><?php p($l->t('Palettes')); ?></button>
+				<button type="button" role="tab" class="neutron-pal-tab" id="neutron-tab-custom" aria-controls="neutron-panel-custom"
+					aria-selected="<?php p($_['currentPalette'] === '' ? 'true' : 'false'); ?>"><?php p($l->t('Own colour')); ?></button>
+			</div>
+			<div class="neutron-pal-panel" id="neutron-panel-palettes" role="tabpanel" aria-labelledby="neutron-tab-palettes"
+				<?php if ($_['currentPalette'] === '') { print_unescaped('hidden'); } ?>>
+				<div class="neutron-pal-list" role="radiogroup" aria-labelledby="neutron-palette-title">
+					<?php foreach ($_['palettes'] as $pal) {
+						$name = $pal['name'][str_starts_with($l->getLanguageCode(), 'de') ? 'de' : 'en'] ?? $pal['id']; ?>
+						<button type="button" role="radio" class="neutron-pal" data-id="<?php p($pal['id']); ?>"
+							aria-checked="<?php p($pal['id'] === $_['currentPalette'] ? 'true' : 'false'); ?>"
+							aria-label="<?php p($name); ?>">
+							<span class="neutron-pal-strip">
+								<?php foreach ($pal['swatch'] as $c) { ?><span style="background: <?php p($c); ?>"></span><?php } ?>
+								<span class="neutron-pal-check" aria-hidden="true"></span>
+							</span>
+							<span class="neutron-pal-name"><?php p($name); ?></span>
+						</button>
+					<?php } ?>
+				</div>
+			</div>
+			<div class="neutron-pal-panel" id="neutron-panel-custom" role="tabpanel" aria-labelledby="neutron-tab-custom"
+				<?php if ($_['currentPalette'] !== '') { print_unescaped('hidden'); } ?>>
+				<p class="neutron-pal-custom">
+					<input type="color" id="neutron-custom-color" value="<?php p($_['primary'] !== '' ? $_['primary'] : '#6d4aff'); ?>"
+						aria-label="<?php p($l->t('Own primary colour')); ?>">
+					<span class="settings-hint"><?php p($l->t('Any colour you like. Nextcloud then calculates the shades itself, surfaces stay in the Neutron look.')); ?></span>
+				</p>
+			</div>
+			<button type="button" class="button primary neutron-pal-apply" id="neutron-pal-apply" disabled><?php p($l->t('Apply colours')); ?></button>
+		</div>
+		<p class="settings-hint">
+			<?php p($l->t('A palette also sets Nextcloud\'s primary and background colour for the whole instance. Users who picked their own colour under Appearance keep it.')); ?>
 		</p>
-	<?php } ?>
+	</div>
 	<p>
 		<input type="checkbox" class="checkbox neutron-setting" id="neutron-enabled"
 			data-key="enabled_design" <?php if ($_['enabled']) { print_unescaped('checked'); } ?>>
