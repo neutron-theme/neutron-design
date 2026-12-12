@@ -39,6 +39,8 @@ shutil.rmtree(BUILD, ignore_errors=True)
 shutil.copytree(SRC, APP)
 
 # ---------- Icons erzeugen (Lucide -> Neutron-Icons und Icon-CSS) ----------
+# Zuerst die Zuordnungstabelle (mdi-lucide.json): build.py braucht sie für die Inline-Symbole.
+subprocess.run([sys.executable, os.path.join(GEN, "match.py")], check=True, stdout=subprocess.DEVNULL)
 subprocess.run([sys.executable, os.path.join(GEN, "generate.py"), os.path.join(GEN, "vendor", "lucide-0.460.0", "icons"), THEME],
                check=True, stdout=subprocess.DEVNULL)
 
@@ -92,6 +94,8 @@ for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
         part = rel.split("/")
         if len(part) == 1:                         # eigenes App-Symbol (img/app.svg), kein Ersatz
             continue
+        if part[:2] == ["core", "neutron-legacy"]:  # ältere Kern-Symbole: eigene Variablen, siehe unten
+            continue
         if part[0] == "core":                      # core/<ordner>/<datei>
             nc = "/core/img/" + "/".join(part[1:])
         else:                                      # apps/<app>/<datei>
@@ -103,6 +107,22 @@ for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
         target = violet_rules if "/filetypes/folder" in nc else rules   # violette Ordner nur bei Violett
         target.append(f'img[src*="{nc}"] {{ content: {abs_url}; }}')
         target.append(f"[style*='{nc}\"'], [style*='{nc}?'] {{ --app-icon-url: {abs_url} !important; }}")
+        if part[0] == "apps":
+            # <svg><image href="…/apps/<app>/img/…"> (z. B. Theming → Default app priority):
+            # Bild ausblenden, Neutron-Symbol als Maske in Textfarbe auf das umgebende svg
+            target.append(f'svg > image[*|href*="{nc}"] {{ visibility: hidden; }}')
+            target.append(f'svg:has(> image[*|href*="{nc}"]) {{ background-color: currentColor; '
+                          f'-webkit-mask: {abs_url} center / contain no-repeat; mask: {abs_url} center / contain no-repeat; }}')
+# Ältere Kern-Symbole (CSS-Klassen icon-<name>): Nextcloud setzt sie als Variablen
+# --original-icon-<name>-dark/-white auf :root; html:root gewinnt unabhängig von der Reihenfolge.
+legacy_dir = os.path.join(APP, "img/core/neutron-legacy")
+legacy = [f"--original-icon-{fn[:-4]}: url({IMG_WEB}/core/neutron-legacy/{fn});"
+          for fn in sorted(os.listdir(legacy_dir)) if fn.endswith(".svg")]
+rules.append("/* Ältere Kern-Symbole (icon-<name>) */")
+rules.append("html:root { " + " ".join(legacy) + " }")
+# Ordner (icon-folder, z. B. Suche): gefüllter Neutron-Ordner – nur bei Violett, sonst Nextcloud-Ordner
+violet_rules.append(f"html:root {{ --original-icon-folder-dark: url({IMG_WEB}/core/filetypes/folder.svg); "
+                    f"--original-icon-folder-white: url({IMG_WEB}/core/filetypes/folder.svg); }}")
 # neutron-images.css und neutron-violet.css werden über eine Route ausgeliefert,
 # die __NEUTRON_IMG__ durch den echten Pfad ersetzt (ImagesCssController).
 with open(out("css/neutron-images.css"), "w", encoding="utf-8") as f:
@@ -128,7 +148,6 @@ shutil.rmtree(THEME)
 # ---------- Daten für die Selbstheilung (siehe plan-selbstheilung.md) ----------
 # mdi-lucide.json: {mdi: [lucide, stufe]} für alle MDI-Icons (vorausberechnet von match.py)
 # lucide.json:     {lucide: innerer SVG-Inhalt} für alle Lucide-Icons, ohne Hülle
-subprocess.run([sys.executable, os.path.join(GEN, "match.py")], check=True, stdout=subprocess.DEVNULL)
 table = json.load(open(os.path.join(GEN, "mdi-lucide.json"), encoding="utf-8"))
 with open(out("data/mdi-lucide.json"), "w", encoding="utf-8") as f:
     json.dump({k: v[:2] for k, v in table.items()}, f, separators=(",", ":"), sort_keys=True)

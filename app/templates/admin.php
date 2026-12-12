@@ -81,6 +81,10 @@ $preview = static fn (string $name): string => str_replace('NAME', rawurlencode(
 						<?php if (in_array($row['state'], ['bestaetigt', 'original'], true)) { ?>
 							<button type="button" class="button neutron-act" data-value=""><?php p($l->t('Reset')); ?></button>
 						<?php } ?>
+						<?php if ($row['report'] !== '') { ?>
+							<a class="button neutron-report" href="<?php p($row['report']); ?>" target="_blank" rel="noopener noreferrer"
+								title="<?php p($l->t('Opens a pre-filled issue on GitHub. Nothing is sent until you submit it there.')); ?>"><?php p($l->t('Report on GitHub')); ?></a>
+						<?php } ?>
 						<button type="button" class="button neutron-choose"><?php p($row['state'] === 'keine' ? $l->t('Choose icon …') : $l->t('Other …')); ?></button>
 					</span>
 					<span class="neutron-icon-chooser" hidden>
@@ -92,6 +96,9 @@ $preview = static fn (string $name): string => str_replace('NAME', rawurlencode(
 				</li>
 			<?php } ?>
 		</ul>
+		<p class="settings-hint">
+			<?php p($l->t('Missing or wrong icons can be reported to the Neutron Design project. The report opens on GitHub with the icon name and the versions of Nextcloud and Neutron Design – nothing else, and nothing is sent until you submit it there.')); ?>
+		</p>
 	<?php } ?>
 
 	<?php if ($_['apps'] !== [] || $_['settingsIcons'] !== []) { ?>
@@ -106,6 +113,8 @@ $preview = static fn (string $name): string => str_replace('NAME', rawurlencode(
 		<p class="settings-hint"><?php p($l->t('In the format of %s – to be added to the design\'s built-in list.', ['mdi-map.json'])); ?></p>
 		<textarea id="neutron-export" class="neutron-export" readonly rows="4"><?php p($_['export']); ?></textarea>
 		<button type="button" class="button" id="neutron-copy"><?php p($l->t('Copy as JSON')); ?></button>
+		<a class="button neutron-report" href="<?php p($_['exportReport']); ?>" target="_blank" rel="noopener noreferrer"
+			title="<?php p($l->t('Opens a pre-filled issue on GitHub. Nothing is sent until you submit it there.')); ?>"><?php p($l->t('Suggest on GitHub')); ?></a>
 	<?php } ?>
 
 	<datalist id="neutron-lucide-names">

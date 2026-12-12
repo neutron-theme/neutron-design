@@ -1,0 +1,36 @@
+name: Icon gap
+description: An icon that Neutron Design does not replace, or replaces with the wrong Lucide icon.
+title: "Icon gap: "
+labels: ["icon-gap"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The *Report on GitHub* button in *Administration → Theming → Neutron Design* fills in most of this for you.
+  - type: input
+    id: mdi
+    attributes:
+      label: Material Design icon
+      description: The name shown in the review list, e.g. `network-strength2-alert`.
+    validations:
+      required: true
+  - type: input
+    id: current
+    attributes:
+      label: Current Lucide icon
+      description: What Neutron Design uses now. Leave empty if the original icon is kept.
+  - type: input
+    id: suggestion
+    attributes:
+      label: Suggested Lucide icon
+      description: Pick one from https://lucide.dev/icons (if you have an idea).
+  - type: textarea
+    id: where
+    attributes:
+      label: Where does it appear?
+      description: App and place, e.g. "Talk → call view, raise hand button". A screenshot helps.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Nextcloud and Neutron Design.

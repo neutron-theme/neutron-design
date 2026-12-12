@@ -48,7 +48,11 @@
    "Neutron Design: %n Icons zum Ansehen"
   ],
   "Saved. Reload the page to see the change.": "Gespeichert. Laden Sie die Seite neu, um die Änderung zu sehen.",
-  "Neutron Design is off. Colour, logo and name belong to the theming settings above – reset them with ↺ for the standard Nextcloud look.": "Neutron Design ist aus. Farbe, Logo und Name gehören zu den Design-Einstellungen oben – mit ↺ setzen Sie sie auf den Nextcloud-Standard zurück."
+  "Neutron Design is off. Colour, logo and name belong to the theming settings above – reset them with ↺ for the standard Nextcloud look.": "Neutron Design ist aus. Farbe, Logo und Name gehören zu den Design-Einstellungen oben – mit ↺ setzen Sie sie auf den Nextcloud-Standard zurück.",
+  "Report on GitHub": "Auf GitHub melden",
+  "Suggest on GitHub": "Auf GitHub vorschlagen",
+  "Opens a pre-filled issue on GitHub. Nothing is sent until you submit it there.": "Öffnet einen vorausgefüllten Eintrag auf GitHub. Gesendet wird erst, wenn Sie ihn dort abschicken.",
+  "Missing or wrong icons can be reported to the Neutron Design project. The report opens on GitHub with the icon name and the versions of Nextcloud and Neutron Design – nothing else, and nothing is sent until you submit it there.": "Fehlende oder falsche Icons können Sie dem Projekt Neutron Design melden. Die Meldung öffnet sich auf GitHub mit dem Icon-Namen und den Versionen von Nextcloud und Neutron Design – sonst nichts, und gesendet wird erst, wenn Sie sie dort abschicken."
  },
  "pluralForm": "nplurals=2; plural=(n != 1);"
 }

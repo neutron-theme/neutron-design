@@ -336,6 +336,15 @@ textarea:focus {
   background-color: rgba(12, 10, 20, 0.6) !important;
   backdrop-filter: blur(2px);
 }
+/* Löschen-Einträge (Dateien markiert sie als „destructive“) in Fehlerfarbe */
+.files-list__row-action--destructive .action-button,
+.files-list__row-action--destructive .action-button .material-design-icon {
+  color: var(--color-error-text) !important;
+}
+.files-list__row-action--destructive .action-button:hover,
+.files-list__row-action--destructive .action-button:focus-visible {
+  background-color: var(--color-error) !important;
+}
 
 /* ---------- Scrollbalken ---------- */
 /* Farben: Ruhe = dezent violett getönt, beim Überfahren des Bereichs = kräftiges Violett */
@@ -638,6 +647,11 @@ button.primary:active,
 .header-menu__content {
   animation: pn-pop var(--pn-slow) var(--pn-spring);
   transform-origin: top right;
+}
+/* Benutzermenü: Symbole in 20 px wie in allen anderen Menüs (Nextcloud: 16 px) */
+#header-menu-user-menu li img {
+  width: 20px !important;
+  height: 20px !important;
 }
 
 /* ---------- Dialoge ---------- */

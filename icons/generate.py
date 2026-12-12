@@ -169,6 +169,124 @@ MENU = {
 for rel, icon in MENU.items():
     write(rel, line_icon(icon, "#222"))
 
+# ---------- Ältere Kern-Symbole (CSS-Klassen icon-<name>) ----------
+# Nextcloud legt sie als Variablen --original-icon-<name>-dark/-white an (build/icons.mjs);
+# build-app.py überschreibt diese Variablen mit den Neutron-Fassungen. Hell/Dunkel
+# tauscht Nextcloud weiterhin selbst. Farbige Varianten (starred, delete-color …) bleiben.
+LEGACY = {
+    "add": "plus",
+    "address": "map-pin",
+    "alert-outline": "triangle-alert",
+    "audio-off": "volume-x",
+    "audio": "volume-2",
+    "calendar": "calendar",
+    "caret": "chevron-down",
+    "category-app-bundles": "package",
+    "category-auth": "key-round",
+    "category-customization": "palette",
+    "category-dashboard": "layout-dashboard",
+    "category-files": "folder",
+    "category-games": "gamepad-2",
+    "category-integration": "plug",
+    "category-monitoring": "activity",
+    "category-multimedia": "clapperboard",
+    "category-office": "file-text",
+    "category-organization": "calendar-check",
+    "category-social": "users",
+    "category-workflow": "workflow",
+    "change": "arrow-left-right",
+    "checkmark": "check",
+    "circles": "users",
+    "clippy": "clipboard",
+    "close": "x",
+    "comment": "message-square",
+    "confirm-fade": "arrow-right",
+    "confirm": "arrow-right",
+    "contacts": "contact",
+    "delete": "trash-2",
+    "desktop": "monitor",
+    "details": "info",
+    "disabled-user": "user-x",
+    "disabled-users": "user-x",
+    "download": "download",
+    "edit": "pencil",
+    "encryption": "lock",
+    "error": "circle-alert",
+    "external": "external-link",
+    "favorite": "star",
+    "files": "folder",
+    "filter": "filter",
+    "fullscreen": "maximize",
+    "group": "users",
+    "history": "history",
+    "home": "house",
+    "info": "info",
+    "link": "link",
+    "logout": "log-out",
+    "mail": "mail",
+    "menu-sidebar": "panel-left",
+    "menu": "menu",
+    "more": "ellipsis",
+    "music": "music",
+    "password": "lock",
+    "pause": "pause",
+    "phone": "smartphone",
+    "picture": "image",
+    "play-add": "list-plus",
+    "play-next": "skip-forward",
+    "play-previous": "skip-back",
+    "play": "play",
+    "projects": "layers",
+    "public": "link",
+    "quota": "chart-pie",
+    "recent": "clock",
+    "rename": "pencil-line",
+    "screen-off": "monitor-off",
+    "screen": "monitor",
+    "search": "search",
+    "settings": "settings",
+    "share": "share-2",
+    "shared": "share-2",
+    "sound-off": "volume-x",
+    "sound": "volume-2",
+    "star": "star",
+    "star-rounded": "star",
+    "tablet": "tablet",
+    "tag": "tag",
+    "talk": "messages-square",
+    "teams": "users",
+    "template-add": "file-plus",
+    "timezone": "earth",
+    "toggle-background": "image",
+    "toggle-filelist": "list",
+    "toggle-pictures": "images",
+    "toggle": "eye",
+    "triangle-e": "chevron-right",
+    "triangle-n": "chevron-up",
+    "triangle-s": "chevron-down",
+    "unshare": "link-2-off",
+    "upload": "upload",
+    "user-admin": "user-cog",
+    "user": "user",
+    "video-off": "video-off",
+    "video-switch": "switch-camera",
+    "video": "video",
+    "view-close": "x",
+    "view-download": "download",
+    "view-next": "arrow-right",
+    "view-pause": "pause",
+    "view-play": "play",
+    "view-previous": "arrow-left",
+}
+def legacy_icon(icon, color):
+    # 16 px wie die Originale: Nextcloud zeigt sie meist mit background-size: auto
+    return line_icon(icon, color, 2).replace('width="24" height="24"', 'width="16" height="16"', 1)
+
+
+for name, icon in LEGACY.items():
+    write(f"core/img/neutron-legacy/{name}-dark.svg", legacy_icon(icon, "#222"))
+    write(f"core/img/neutron-legacy/{name}-white.svg", legacy_icon(icon, "#fff"))
+
 # ---------- Einzelne helle Icons (Original ist weiß) ----------
 WHITE = {
     "apps/settings/img/settings.svg": "settings",
@@ -296,6 +414,32 @@ css.append(f"{rows} {{ content: url(../img/filetypes/text.svg); object-fit: cont
            "background: transparent !important; }")
 css.append(f"{recs} {{ background-image: url(../img/filetypes/text.svg) !important; background-size: contain !important; "
            "background-position: center !important; background-repeat: no-repeat !important; background-color: transparent !important; }")
+# ---------- Inline-Symbole (NcIconSvgWrapper: <span class="icon-vue"><svg><path d="…">) ----------
+# Manche Stellen betten MDI-Symbole direkt als Pfad ein (@mdi/js), ohne Klassennamen.
+# Erkannt werden sie am Pfad selbst (vendor/mdi-7.4.47/paths.json, aus @mdi/js 7.4.47).
+# inline-mdi.json: Symbole, die Nextcloud-Apps so einbetten (Suche im JS einer Instanz).
+# Zuordnung wie bei den Klassennamen, dazu „sichere“ Treffer aus mdi-lucide.json.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+PATHS = _json.load(open(os.path.join(_HERE, "vendor/mdi-7.4.47/paths.json"), encoding="utf-8"))
+_TABLE = _json.load(open(os.path.join(_HERE, "mdi-lucide.json"), encoding="utf-8"))
+INLINE_SKIP = {"folder-network-outline"}            # Abgleich schlägt folder-git-2 vor – falsch
+inline_map = {}
+for mdi in _json.load(open(os.path.join(_HERE, "inline-mdi.json"), encoding="utf-8")):
+    vue = re.sub(r"-(\d)", r"\1", mdi)
+    icon = MDI.get(mdi) or MDI.get(vue)
+    if not icon and mdi not in INLINE_SKIP:
+        t = _TABLE.get(mdi) or [None, "keine"]
+        icon = t[0] if t[1] in ("sicher", "kuratiert") else None
+    if icon and mdi in PATHS:
+        inline_map[mdi] = icon
+css.append(f"/* Inline-Symbole ({len(inline_map)}): erkannt am Pfad; Original unsichtbar, Lucide als Maske in Textfarbe */")
+css.append(".icon-vue svg { -webkit-mask: var(--pn-x) center / 100% 100% no-repeat; "
+           "mask: var(--pn-x) center / 100% 100% no-repeat; background-color: var(--pn-x-bg); }")
+css.append(".icon-vue svg > path { opacity: var(--pn-x-op); }")
+for mdi, icon in sorted(inline_map.items()):
+    css.append(f'.icon-vue svg:has(> path[d="{PATHS[mdi]}"]) {{ --pn-x: {mask_url(icon, mdi in FILLED)}; '
+               f"--pn-x-bg: currentColor; --pn-x-op: 0; }}")
+
 write("core/css/server.css", "\n".join(css) + "\n")
 
 # ---------- Feste Zusatzdateien (Manifest, App-Icons, Vorlagen) ----------

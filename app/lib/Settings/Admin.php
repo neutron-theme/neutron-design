@@ -8,6 +8,7 @@ use OCA\NeutronTheme\AppInfo\Application;
 use OCA\NeutronTheme\Service\Coverage;
 use OCA\NeutronTheme\Service\IconHealer;
 use OCA\NeutronTheme\Service\Settings;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IDateTimeFormatter;
 use OCP\IURLGenerator;
@@ -16,12 +17,18 @@ use OCP\Util;
 
 /** Schalter und Durchsicht der automatisch ergänzten Icons unter Verwaltung → Design. */
 class Admin implements ISettings {
+	/** Neues Issue im Projekt; die Vorlage icon-gap.yml nimmt die Felder per URL entgegen. */
+	private const ISSUE_URL = 'https://github.com/neutron-theme/neutron-design/issues/new';
+	/** GitHub kürzt sehr lange Adressen; darüber hinaus wird der Text abgeschnitten. */
+	private const MAX_FIELD = 4000;
+
 	public function __construct(
 		private Settings $settings,
 		private Coverage $coverage,
 		private IconHealer $healer,
 		private IURLGenerator $urlGenerator,
 		private IDateTimeFormatter $dateTimeFormatter,
+		private IAppManager $appManager,
 	) {
 	}
 
@@ -58,6 +65,22 @@ class Admin implements ISettings {
 			}
 		}
 
+		// „Auf GitHub melden“: nur Icon-Namen und Versionen, keine Adresse der Instanz.
+		// Gesendet wird erst, wenn der Admin das Issue auf GitHub selbst abschickt.
+		$versions = $this->versions();
+		foreach ($rows as &$row) {
+			$row['report'] = in_array($row['state'], ['ansehen', 'keine', 'bestaetigt'], true)
+				? $this->issueUrl([
+					'title' => 'Icon gap: ' . $row['mdi'],
+					'mdi' => $row['mdi'],
+					'current' => $row['state'] === 'bestaetigt' ? '' : (string)$row['icon'],
+					'suggestion' => $row['state'] === 'bestaetigt' ? (string)$row['icon'] : '',
+					'versions' => $versions,
+				])
+				: '';
+		}
+		unset($row);
+
 		return new TemplateResponse(Application::APP_ID, 'admin', [
 			'enabled' => $this->settings->isEnabled(),
 			'guest' => $this->settings->isGuestEnabled(),
@@ -71,9 +94,36 @@ class Admin implements ISettings {
 				? $this->dateTimeFormatter->formatDateTime($this->coverage->lastChecked(), 'short', 'short')
 				: '',
 			'export' => $export === [] ? '' : json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+			'exportReport' => $export === [] ? '' : $this->issueUrl([
+				'title' => 'Icon mappings: ' . count($export) . ' confirmed',
+				'mdi' => implode(', ', array_keys($export)),
+				'where' => "Confirmed in the review list (mdi-map.json format):\n\n```json\n"
+					. json_encode($export, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n```",
+				'versions' => $versions,
+			]),
 			'lucideNames' => $this->healer->lucideNames(),
 			'previewBase' => $this->urlGenerator->linkToRoute('neutron_theme.icons.lucide', ['name' => 'NAME']),
 		], '');
+	}
+
+	/** @param array<string,string> $fields Titel und Felder der Vorlage icon-gap.yml */
+	private function issueUrl(array $fields): string {
+		$query = ['template' => 'icon-gap.yml'];
+		foreach ($fields as $key => $value) {
+			if ($value !== '') {
+				$query[$key] = mb_substr($value, 0, self::MAX_FIELD);
+			}
+		}
+		return self::ISSUE_URL . '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+	}
+
+	private function versions(): string {
+		try {
+			$nc = \OCP\Server::get(\OCP\ServerVersion::class)->getVersionString();
+		} catch (\Throwable) {
+			$nc = implode('.', \OCP\Util::getVersion());
+		}
+		return 'Nextcloud ' . $nc . ', Neutron Design ' . $this->appManager->getAppVersion(Application::APP_ID);
 	}
 
 	/** Primärfarbe der Instanz (Admin-Einstellung, nicht die eines Benutzers) */
