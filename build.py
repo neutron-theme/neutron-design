@@ -36,7 +36,7 @@ def out(rel):
 
 
 shutil.rmtree(BUILD, ignore_errors=True)
-shutil.copytree(SRC, APP)
+shutil.copytree(SRC, APP, ignore=shutil.ignore_patterns(".DS_Store", "* [0-9].*", "* [0-9]"))  # ohne Sync-Konfliktkopien („x 2.svg“)
 
 # ---------- Icons erzeugen (Lucide -> Neutron-Icons und Icon-CSS) ----------
 # Zuerst die Zuordnungstabelle (mdi-lucide.json): build.py braucht sie für die Inline-Symbole.
@@ -221,6 +221,8 @@ with open(out("data/mdi-lucide.json"), "w", encoding="utf-8") as f:
 LUCIDE_ICONS = os.path.join(GEN, "vendor", "lucide-0.460.0", "icons")
 inner_svg = {}
 for fn in sorted(os.listdir(LUCIDE_ICONS)):
+    if " " in fn:                                   # Sync-Konfliktkopie („x 2.svg“)
+        continue
     if fn.endswith(".svg"):
         s = open(os.path.join(LUCIDE_ICONS, fn), encoding="utf-8").read()
         m = re.search(r"<svg[^>]*>(.*)</svg>", s, re.S)
