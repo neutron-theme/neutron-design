@@ -862,6 +862,20 @@ html .avatar-class-icon.icon-changelog::before {
   background-color: color-mix(in srgb, var(--color-primary-element-text) 88%, var(--color-primary-element)) !important;
 }
 
+/* ---------- Passwords: Kopf von Bearbeiten-Dialog, Popups und Einrichtung (fest Nextcloud-Blau) ---------- */
+/* Passwords färbt nur bei erkannter eigener Farbe (body[data-custom-color=true]) in der Theme-Farbe. */
+#passwords-edit-dialog .header,
+#app-popup .background .window .title,
+#passwords-setup .setup-header {
+  background-image: none !important;
+  background-color: var(--color-primary-element) !important;
+  color: var(--color-primary-element-text) !important;
+}
+#passwords-edit-dialog .header *,
+#app-popup .background .window .title * {
+  color: var(--color-primary-element-text) !important;
+}
+
 /* ---------- Ablauf (Flow): farbige Karten der Apps (Talk meldet fest Nextcloud-Blau) ---------- */
 .actions__item.colored:not(.more) {
   background-color: var(--color-primary-element) !important;

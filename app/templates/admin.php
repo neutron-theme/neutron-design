@@ -121,6 +121,7 @@ $preview = static fn (string $name): string => str_replace('NAME', rawurlencode(
 						<?php } ?>
 					</span>
 					<span class="neutron-icon-names">
+						<?php if (!empty($row['app'])) { ?><span class="neutron-kind"><?php p($l->t('App')); ?></span><?php } ?>
 						<code><?php p($row['mdi']); ?></code>
 						<?php if ($row['icon'] !== null) { ?>
 							<span class="neutron-arrow">→</span> <code><?php p($row['icon']); ?></code>

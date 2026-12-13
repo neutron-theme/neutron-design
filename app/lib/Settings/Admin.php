@@ -39,6 +39,12 @@ class Admin implements ISettings {
 		Util::addTranslations(Application::APP_ID);
 		Util::addStyle(Application::APP_ID, 'admin');
 
+		// Haben sich Apps geändert und die Hintergrundprüfung lief noch nicht (z. B. ohne Cron),
+		// jetzt prüfen – sonst fehlen gerade installierte Apps in der Durchsicht. Ohne Änderung kostet das nichts.
+		try {
+			$this->coverage->run();
+		} catch (\Throwable) {
+		}
 		$result = $this->coverage->lastResult();
 		$overrides = $this->healer->overrides();
 		$rows = [];
@@ -58,6 +64,22 @@ class Admin implements ISettings {
 				$rows[$mdi] = ['mdi' => $mdi, 'icon' => null, 'state' => 'original'];
 			}
 		}
+		// App-Symbole (Schlüssel <app>/<datei>.svg), gleiche Zustände wie die Bedien-Icons
+		$appOverrides = $this->healer->appOverrides();
+		foreach ($result['auto_apps_wahrscheinlich'] ?? [] as $key => $icon) {
+			$rows[$key] = ['mdi' => $key, 'icon' => $icon, 'state' => 'ansehen', 'app' => true];
+		}
+		foreach ($result['apps'] ?? [] as $key) {
+			$rows[$key] = ['mdi' => $key, 'icon' => null, 'state' => 'keine', 'app' => true];
+		}
+		foreach ($result['auto_apps_sicher'] ?? [] as $key => $icon) {
+			$rows[$key] = ['mdi' => $key, 'icon' => $icon, 'state' => isset($appOverrides[$key]) ? 'bestaetigt' : 'sicher', 'app' => true];
+		}
+		foreach ($appOverrides as $key => $value) {
+			if ($value === 'original') {
+				$rows[$key] = ['mdi' => $key, 'icon' => null, 'state' => 'original', 'app' => true];
+			}
+		}
 
 		// Bestätigte/gewählte Zuordnungen im Format von mdi-map.json
 		$export = [];
@@ -73,7 +95,7 @@ class Admin implements ISettings {
 		foreach ($rows as &$row) {
 			$row['report'] = in_array($row['state'], ['ansehen', 'keine', 'bestaetigt'], true)
 				? $this->issueUrl([
-					'title' => 'Icon gap: ' . $row['mdi'],
+					'title' => (empty($row['app']) ? 'Icon gap: ' : 'App icon: ') . $row['mdi'],
 					'mdi' => $row['mdi'],
 					'current' => $row['state'] === 'bestaetigt' ? '' : (string)$row['icon'],
 					'suggestion' => $row['state'] === 'bestaetigt' ? (string)$row['icon'] : '',
@@ -92,7 +114,7 @@ class Admin implements ISettings {
 			'primary' => $primary,
 			'currentPalette' => $this->palettes->forColor($primary) ?? '',
 			'rows' => array_values($rows),
-			'apps' => $result['apps'] ?? [],
+			'apps' => [],                       // App-Symbole stehen jetzt in der Durchsicht
 			'settingsIcons' => $result['settings'] ?? [],
 			// in der Zeitzone des angemeldeten Benutzers
 			'checked' => $this->coverage->lastChecked() > 0

@@ -36,7 +36,7 @@ class Notifier implements INotifier {
 		$p = $notification->getSubjectParameters();
 		$lines = [];
 		$todo = 0;
-		$probably = $p['auto_wahrscheinlich'] ?? [];
+		$probably = ($p['auto_wahrscheinlich'] ?? []) + ($p['auto_apps_wahrscheinlich'] ?? []);
 		if ($probably !== []) {
 			$todo += count($probably);
 			$pairs = [];
@@ -47,7 +47,7 @@ class Notifier implements INotifier {
 		}
 		$labels = [
 			'icons' => 'No match (original kept): %s',
-			'apps' => 'App icons without Neutron style: %s',
+			'apps' => 'App icons without a match (choose one under Administration → Theming): %s',
 			'settings' => 'Settings icons without Neutron style: %s',
 		];
 		foreach ($labels as $key => $label) {
@@ -56,7 +56,7 @@ class Notifier implements INotifier {
 				$lines[] = $l->t($label, [implode(', ', $p[$key])]);
 			}
 		}
-		$quiet = count($p['auto_sicher'] ?? []);
+		$quiet = count($p['auto_sicher'] ?? []) + count($p['auto_apps_sicher'] ?? []);
 		if ($quiet > 0) {
 			$lines[] = $l->n('In addition, %n icon was added automatically.', 'In addition, %n icons were added automatically.', $quiet);
 		}

@@ -19,6 +19,25 @@ use OCP\IAppConfig;
 class IconHealer {
 	public const KEY_VERSION = 'auto_css_version';
 	public const KEY_OVERRIDES = 'icon_overrides';
+	public const KEY_APP_OVERRIDES = 'app_icon_overrides';
+	/** App-Symbol-Schlüssel wie in der Prüfung: <app>/<datei>.svg */
+	public const APP_KEY = '/^[a-z0-9_]+\/[A-Za-z0-9_.-]+\.svg$/';
+	/**
+	 * Vorschläge für App-Symbole verbreiteter Apps ohne Neutron-Symbol (App-ID => Lucide).
+	 * Werden wie unsichere Bedien-Icons sofort verwendet und zur Durchsicht angezeigt.
+	 */
+	private const APP_HINTS = [
+		'passwords' => 'key-round', 'passman' => 'key-round', 'keeweb' => 'key-round', 'keepass' => 'key-round', 'bookmarks' => 'bookmark',
+		'news' => 'newspaper', 'cookbook' => 'chef-hat', 'music' => 'music', 'audioplayer' => 'music',
+		'maps' => 'map', 'forms' => 'clipboard-list', 'polls' => 'vote', 'tables' => 'table',
+		'whiteboard' => 'presentation', 'collectives' => 'library', 'cospend' => 'wallet',
+		'memories' => 'images', 'phonetrack' => 'map-pin', 'gpoddersync' => 'podcast',
+		'analytics' => 'chart-line', 'timemanager' => 'timer', 'health' => 'heart-pulse',
+		'recognize' => 'scan-face', 'groupfolders' => 'folder-tree', 'guests' => 'user-round',
+		'radio' => 'radio', 'approval' => 'badge-check', 'libresign' => 'signature',
+		'external' => 'external-link', 'drawio' => 'shapes', 'onlyoffice' => 'file-text',
+		'files_markdown' => 'file-text', 'jitsi' => 'video', 'bbb' => 'video', 'impersonate' => 'user-cog',
+	];
 	private const FOLDER = 'css';
 	private const FILE = 'neutron-icons-auto.css';
 	/** Gefüllte Zustands-Icons (wie FILLED in build.py) */
@@ -33,19 +52,41 @@ class IconHealer {
 
 	/**
 	 * @param list<string> $missing MDI-Namen ohne Neutron-Gegenstück
-	 * @return array{sicher: array<string,string>, wahrscheinlich: array<string,string>, keine: list<string>}
+	 * @param list<string> $missingApps App-Symbole ohne Neutron-Gegenstück (<app>/<datei>.svg)
+	 * @return array<string, mixed> sicher, wahrscheinlich, keine – und dasselbe für Apps mit apps_-Präfix
 	 */
-	public function heal(array $missing): array {
+	public function heal(array $missing, array $missingApps = []): array {
 		$dir = dirname(__DIR__, 2) . '/data';
 		$table = json_decode((string)@file_get_contents("$dir/mdi-lucide.json"), true) ?: [];
 		$lucide = json_decode((string)@file_get_contents("$dir/lucide.json"), true) ?: [];
 		$overrides = $this->overrides();
 
-		$out = ['sicher' => [], 'wahrscheinlich' => [], 'keine' => []];
+		$out = ['sicher' => [], 'wahrscheinlich' => [], 'keine' => [],
+			'apps_sicher' => [], 'apps_wahrscheinlich' => [], 'apps_keine' => []];
 		if (!$this->settings->isHealEnabled()) {          // Selbstheilung abgeschaltet
 			$out['keine'] = array_values($missing);
-			$this->writeCss([], $lucide);
+			$out['apps_keine'] = array_values($missingApps);
+			$this->writeCss([], $lucide, []);
 			return $out;
+		}
+		// App-Symbole: eigene Wahl, sonst Vorschlag für bekannte Apps bzw. gleichnamiges Lucide-Icon
+		$appOverrides = $this->appOverrides();
+		foreach ($missingApps as $key) {
+			$choice = $appOverrides[$key] ?? null;
+			if ($choice === 'original') {
+				continue;
+			}
+			if (is_string($choice) && isset($lucide[$choice])) {
+				$out['apps_sicher'][$key] = $choice;
+				continue;
+			}
+			$app = explode('/', $key)[0];
+			$hint = self::APP_HINTS[$app] ?? $app;
+			if (isset($lucide[$hint])) {
+				$out['apps_wahrscheinlich'][$key] = $hint;
+			} else {
+				$out['apps_keine'][] = $key;
+			}
 		}
 		foreach ($missing as $mdi) {
 			$choice = $overrides[$mdi] ?? null;
@@ -64,7 +105,7 @@ class IconHealer {
 			$out[$level === 'wahrscheinlich' ? 'wahrscheinlich' : 'sicher'][$mdi] = $icon;
 		}
 
-		$this->writeCss($out['sicher'] + $out['wahrscheinlich'], $lucide);
+		$this->writeCss($out['sicher'] + $out['wahrscheinlich'], $lucide, $out['apps_sicher'] + $out['apps_wahrscheinlich']);
 		return $out;
 	}
 
@@ -73,10 +114,11 @@ class IconHealer {
 	 * $value: Lucide-Name (bestätigt oder selbst gewählt), 'original' oder '' (zurücksetzen).
 	 */
 	public function setOverride(string $mdi, string $value): void {
-		if (!preg_match('/^[a-z0-9-]+$/', $mdi)) {
+		$isApp = (bool)preg_match(self::APP_KEY, $mdi);
+		if (!$isApp && !preg_match('/^[a-z0-9-]+$/', $mdi)) {
 			throw new \InvalidArgumentException('ungültiger Name');
 		}
-		$overrides = $this->overrides();
+		$overrides = $isApp ? $this->appOverrides() : $this->overrides();
 		if ($value === '') {
 			unset($overrides[$mdi]);
 		} elseif ($value === 'original' || $this->lucideSvg($value) !== null) {
@@ -85,7 +127,7 @@ class IconHealer {
 			throw new \InvalidArgumentException('unbekanntes Lucide-Icon');
 		}
 		ksort($overrides);
-		$this->appConfig->setValueString(Application::APP_ID, self::KEY_OVERRIDES, json_encode($overrides));
+		$this->appConfig->setValueString(Application::APP_ID, $isApp ? self::KEY_APP_OVERRIDES : self::KEY_OVERRIDES, json_encode($overrides));
 	}
 
 	/** Vollständiges Lucide-SVG (für Vorschauen), oder null wenn unbekannt. */
@@ -118,6 +160,12 @@ class IconHealer {
 		return is_array($v) ? $v : [];
 	}
 
+	/** @return array<string,string> <app>/<datei>.svg => 'original' | Lucide-Name */
+	public function appOverrides(): array {
+		$v = json_decode($this->appConfig->getValueString(Application::APP_ID, self::KEY_APP_OVERRIDES, '{}'), true);
+		return is_array($v) ? $v : [];
+	}
+
 	public function version(): string {
 		return $this->appConfig->getValueString(Application::APP_ID, self::KEY_VERSION, '');
 	}
@@ -130,10 +178,14 @@ class IconHealer {
 		}
 	}
 
-	/** @param array<string,string> $map mdi => lucide */
-	private function writeCss(array $map, array $lucide): void {
+	/**
+	 * @param array<string,string> $map mdi => lucide
+	 * @param array<string,string> $apps <app>/<datei>.svg => lucide
+	 */
+	private function writeCss(array $map, array $lucide, array $apps): void {
 		ksort($map);
-		if ($map === []) {
+		ksort($apps);
+		if ($map === [] && $apps === []) {
 			try {
 				$this->folder()->getFile(self::FILE)->delete();
 			} catch (\Throwable) {
@@ -142,17 +194,20 @@ class IconHealer {
 			return;
 		}
 
+		$css = "/* Neutron-Design: automatisch ergänzte Bedien-Icons (Selbstheilung) */\n";
 		$svg = $path = $rules = [];
 		foreach ($map as $mdi => $icon) {
 			$svg[] = ".material-design-icon.$mdi-icon > svg";
 			$path[] = ".material-design-icon.$mdi-icon > svg > path";
 			$rules[] = ".material-design-icon.$mdi-icon { --pn-i: " . $this->mask($lucide[$icon], in_array($mdi, self::FILLED, true)) . '; }';
 		}
-		$css = "/* Neutron-Design: automatisch ergänzte Bedien-Icons (Selbstheilung) */\n"
-			. implode(', ', $svg) . ' { background-color: currentColor; -webkit-mask: var(--pn-i) center / 100% 100% no-repeat !important; '
+		if ($map !== []) {
+			$css .= implode(', ', $svg) . ' { background-color: currentColor; -webkit-mask: var(--pn-i) center / 100% 100% no-repeat !important; '
 			. "mask: var(--pn-i) center / 100% 100% no-repeat !important; }\n"
 			. implode(', ', $path) . " { fill: transparent !important; }\n"
 			. implode("\n", $rules) . "\n";
+		}
+		$css .= $this->appCss($apps, $lucide);
 
 		$version = substr(sha1($css), 0, 12);
 		if ($version === $this->version() && $this->css() !== null) {
@@ -165,6 +220,37 @@ class IconHealer {
 			$folder->newFile(self::FILE, $css);
 		}
 		$this->appConfig->setValueString(Application::APP_ID, self::KEY_VERSION, $version);
+	}
+
+	/**
+	 * App-Symbole ersetzen wie build-app.py: <img src>, --app-icon-url (App-Menü) und
+	 * <svg><image>. Datei ohne -dark = weiß (Kopfzeile), mit -dark = dunkel.
+	 *
+	 * @param array<string,string> $apps
+	 */
+	private function appCss(array $apps, array $lucide): string {
+		$out = '';
+		foreach ($apps as $key => $icon) {
+			[$app, $file] = explode('/', $key, 2);
+			$base = preg_replace('/(-dark)?\.svg$/', '', $file);
+			foreach (['.svg' => '#fff', '-dark.svg' => '#222'] as $suffix => $color) {
+				$nc = "apps/$app/img/$base$suffix";
+				$url = $this->line($lucide[$icon], $color);
+				$out .= "img[src*=\"$nc\"] { content: $url; }\n"
+					. "[style*='$nc\"'], [style*='$nc?'] { --app-icon-url: $url !important; }\n"
+					. "svg > image[*|href*=\"$nc\"] { visibility: hidden; }\n"
+					. "svg:has(> image[*|href*=\"$nc\"]) { background-color: currentColor; "
+					. "-webkit-mask: $url center / contain no-repeat; mask: $url center / contain no-repeat; }\n";
+			}
+		}
+		return $out === '' ? '' : "/* App-Symbole (Selbstheilung / eigene Wahl) */\n" . $out;
+	}
+
+	/** Linien-Icon wie line_icon() in build.py, als data-URL. */
+	private function line(string $inner, string $color): string {
+		$svg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'
+			. $color . '" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' . $inner . '</svg>';
+		return 'url("data:image/svg+xml,' . rawurlencode($svg) . '")';
 	}
 
 	/** Gleiche Maske wie mask_url() in build.py: Linienstärke 1,75, optional gefüllt. */

@@ -116,6 +116,7 @@ APPS = {
     "apps/notes/img/notes": "notebook-pen",
     "apps/tasks/img/tasks": "list-checks",
     "apps/fulltextsearch/img/fulltextsearch": "search",
+    "apps/passwords/img/app": "key-round",
 }
 for base, icon in APPS.items():
     write(base + ".svg", line_icon(icon, "#fff"))

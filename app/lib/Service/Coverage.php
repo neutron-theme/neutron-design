@@ -58,8 +58,11 @@ class Coverage {
 			$result['icons'][] = 'test-icon (nur Test)';
 		}
 		// Selbstheilung: fehlende Bedien-Icons automatisch zuordnen
-		$healed = $this->healer->heal($result['icons']);
+		$healed = $this->healer->heal($result['icons'], $result['apps']);
 		$result['icons'] = $healed['keine'];
+		$result['apps'] = $healed['apps_keine'];
+		$result['auto_apps_sicher'] = $healed['apps_sicher'];
+		$result['auto_apps_wahrscheinlich'] = $healed['apps_wahrscheinlich'];
 		$result['auto_sicher'] = $healed['sicher'];
 		$result['auto_wahrscheinlich'] = $healed['wahrscheinlich'];
 		$this->appConfig->setValueString(Application::APP_ID, self::KEY_FINGERPRINT, $fingerprint);
@@ -231,7 +234,7 @@ class Coverage {
 
 		// still ergänzte („sicher“) Icons brauchen keine Nachricht
 		if ($result['icons'] === [] && $result['apps'] === [] && $result['settings'] === []
-			&& ($result['auto_wahrscheinlich'] ?? []) === []) {
+			&& ($result['auto_wahrscheinlich'] ?? []) === [] && ($result['auto_apps_wahrscheinlich'] ?? []) === []) {
 			return;
 		}
 

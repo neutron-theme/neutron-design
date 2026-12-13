@@ -37,6 +37,8 @@ class Check extends Command {
 			['Auto (certain)', $result['auto_sicher'] === [] ? '–' : $fmt($result['auto_sicher']), 0],
 			['Auto (review)', $result['auto_wahrscheinlich'] === [] ? '–' : $fmt($result['auto_wahrscheinlich']), count($result['auto_wahrscheinlich'])],
 			['No match', $result['icons'] === [] ? '–' : implode(', ', $result['icons']), count($result['icons'])],
+			['App icons (auto)', ($result['auto_apps_wahrscheinlich'] ?? []) + ($result['auto_apps_sicher'] ?? []) === [] ? '–'
+				: $fmt(($result['auto_apps_wahrscheinlich'] ?? []) + ($result['auto_apps_sicher'] ?? [])), count($result['auto_apps_wahrscheinlich'] ?? [])],
 			['App icons', $result['apps'] === [] ? '✔ all covered' : '✘ ' . implode(', ', $result['apps']), count($result['apps'])],
 			['Settings icons', $result['settings'] === [] ? '✔ all covered' : '✘ ' . implode(', ', $result['settings']), count($result['settings'])],
 		];

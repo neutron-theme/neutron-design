@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-13
+
+### Added
+
+- App icons without a Neutron counterpart now appear in the review under
+  Administration → Theming, marked "App". You can choose a Lucide icon with a preview,
+  keep the original or reset, just like interface icons. For about 30 common apps
+  (for example Passwords, Passman, Bookmarks, News, Forms) Neutron suggests an icon and
+  uses it right away.
+- Passwords: built-in key icon.
+
+### Changed
+
+- Administration → Theming checks for new or updated apps itself when opened, so new
+  apps show up in the review even where background jobs have not run yet.
+- `occ neutron:pruefen` also lists suggested app icons.
+
+### Fixed
+
+- Passwords: the header of the new/edit password dialog, of pop-up windows and of the
+  setup wizard was always Nextcloud blue; it now uses the palette's accent colour.
+
 ## [2.1.0] - 2026-12-12
 
 ### Added
@@ -127,7 +149,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/neutron-theme/neutron-design/compare/v2.0.4...v2.0.5
 [2.0.4]: https://github.com/neutron-theme/neutron-design/compare/v2.0.3...v2.0.4

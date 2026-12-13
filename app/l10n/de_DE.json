@@ -33,7 +33,6 @@
   "Could not save the choice.": "Die Auswahl konnte nicht gespeichert werden.",
   "Added automatically, please review: %s": "Automatisch ergänzt, bitte ansehen: %s",
   "No match (original kept): %s": "Ohne Gegenstück (Original bleibt): %s",
-  "App icons without Neutron style: %s": "App-Icons ohne Neutron-Stil: %s",
   "Settings icons without Neutron style: %s": "Einstellungs-Icons ohne Neutron-Stil: %s",
   "_In addition, %n icon was added automatically._::_In addition, %n icons were added automatically._": [
    "Außerdem wurde %n Icon sicher automatisch ergänzt.",
@@ -59,7 +58,9 @@
   "Applying …": "Wird angewendet …",
   "Apply colours": "Anwenden",
   "A palette also sets Nextcloud's primary and background colour for the whole instance. Users who picked their own colour under Appearance keep it.": "Eine Palette setzt auch Haupt- und Hintergrundfarbe von Nextcloud für die ganze Instanz. Wer unter „Aussehen“ eine eigene Farbe gewählt hat, behält sie.",
-  "Choose a colour palette for all users. Light or dark is each user's choice under Personal settings → Appearance and accessibility. Logo and name come from the settings above.": "Wählen Sie eine Farbpalette für alle Benutzer. Hell oder dunkel wählt jeder selbst unter Persönliche Einstellungen → Aussehen und Barrierefreiheit. Logo und Name kommen aus den Einstellungen oben."
+  "Choose a colour palette for all users. Light or dark is each user's choice under Personal settings → Appearance and accessibility. Logo and name come from the settings above.": "Wählen Sie eine Farbpalette für alle Benutzer. Hell oder dunkel wählt jeder selbst unter Persönliche Einstellungen → Aussehen und Barrierefreiheit. Logo und Name kommen aus den Einstellungen oben.",
+  "App icons without a match (choose one under Administration → Theming): %s": "App-Symbole ohne Zuordnung (wählen Sie eins unter Verwaltung → Design): %s",
+  "App": "App"
  },
  "pluralForm": "nplurals=2; plural=(n != 1);"
 }
