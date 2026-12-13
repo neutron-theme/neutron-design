@@ -114,6 +114,23 @@ jobs:
               --title "Neutron Design ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md"
           fi
 
+      # Der Bildproxy des App Stores holt jede Bildadresse nur einmal und behält auch ein 404
+      # für immer. GitHubs Rohdatei-Server kennt neue Dateien erst nach einigen Minuten –
+      # daher erst veröffentlichen, wenn alle Bilder aus info.xml wirklich erreichbar sind.
+      - name: Wait until all screenshots are reachable
+        if: vars.APPSTORE_PUBLISH != 'false'
+        run: |
+          urls=$(grep -oE 'https://[^"<]+\.(jpg|jpeg|png|gif|webp)' app/appinfo/info.xml | sort -u)
+          for u in $urls; do
+            for i in $(seq 1 40); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Cache-Control: no-cache' "$u")
+              [ "$code" = 200 ] && break
+              echo "waiting for $u ($code)"; sleep 15
+            done
+            [ "$code" = 200 ] || { echo "::error::screenshot not reachable: $u"; exit 1; }
+            echo "ok $u"
+          done
+
       - name: Publish in the Nextcloud App Store
         if: vars.APPSTORE_PUBLISH != 'false'
         env:
