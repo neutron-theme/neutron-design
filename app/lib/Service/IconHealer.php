@@ -83,6 +83,7 @@ class IconHealer {
 				$out['apps_sicher'][$key] = $choice;
 				continue;
 			}
+			// (ist $choice hier noch gesetzt, gibt es das gewählte Icon nicht mehr: Vorschlag ansehen)
 			$app = explode('/', $key)[0];
 			$hint = self::APP_HINTS[$app] ?? $app;
 			if (isset($lucide[$hint])) {
@@ -105,7 +106,9 @@ class IconHealer {
 				$out['keine'][] = $mdi;
 				continue;
 			}
-			$out[$level === 'wahrscheinlich' ? 'wahrscheinlich' : 'sicher'][$mdi] = $icon;
+			// Eigene Wahl zeigt auf ein Lucide-Icon, das es nicht mehr gibt: Vorschlag erneut ansehen
+			$stale = is_string($choice);
+			$out[$level === 'wahrscheinlich' || $stale ? 'wahrscheinlich' : 'sicher'][$mdi] = $icon;
 		}
 
 		$this->writeCss($out['sicher'] + $out['wahrscheinlich'], $lucide, $out['apps_sicher'] + $out['apps_wahrscheinlich']);

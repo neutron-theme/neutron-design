@@ -113,12 +113,19 @@ for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
         # müsste jedes Element mit style-Attribut durchsuchen (teuer bei großen Listen).
         target.append(", ".join(f"{el}[style*='{nc}{end}']" for el in APP_ICON_EL for end in ('\"', '?'))
                       + f" {{ --app-icon-url: {abs_url} !important; }}")
+        # Schnellaktionen im App-Menü („Ereignis“, „Textdokument“): eigene Variable
+        target.append(", ".join(f".app-action-icon__img[style*='{nc}{end}']" for end in ('\"', '?'))
+                      + f" {{ --app-action-icon-url: {abs_url} !important; }}")
         if part[0] == "apps":
             # <svg><image href="…/apps/<app>/img/…"> (z. B. Theming → Default app priority):
             # Bild ausblenden, Neutron-Symbol als Maske in Textfarbe auf das umgebende svg
             target.append(f'{APP_ORDER} > svg > image[*|href*="{nc}"] {{ visibility: hidden; }}')
             target.append(f'{APP_ORDER} > svg:has(> image[*|href*="{nc}"]) {{ background-color: currentColor; '
                           f'mask: {abs_url} center / contain no-repeat; }}')
+# Schnellaktion „Textdokument“ der Text-App: Symbol als eingebettete Daten-URL ohne Pfad;
+# erkannt am festen Base64-Ausschnitt ihres Pfads („M19 3H5c-1.1 0-2 .9-2 2v14c0 …“)
+rules.append(".app-action-icon__img[style*='Ik0xOSAzSDVjLTEuMSAwLTIgLjktMiAydjE0YzAg'] "
+             f"{{ --app-action-icon-url: url({IMG_WEB}/apps/office/app.svg) !important; }}")
 # App-eigene Symbol-Klassen (icon-<app>, z. B. im Nachrichtenmenü von Talk):
 # die Apps setzen background-image direkt auf ihre Bilddatei, nicht über img/style
 for app in ("deck", "tasks"):

@@ -281,6 +281,7 @@ LEGACY = {
 }
 def legacy_icon(icon, color):
     # 16 px wie die Originale: Nextcloud zeigt sie meist mit background-size: auto
+    # Strichstärke 2 statt 1,75: auf 16 px verkleinert wirkt 1,75 zu dünn (≈1,2 px statt ≈1,3 px)
     return line_icon(icon, color, 2).replace('width="24" height="24"', 'width="16" height="16"', 1)
 
 

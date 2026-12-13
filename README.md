@@ -8,7 +8,7 @@ Neutron Design is a Nextcloud app (`neutron_theme`). It restyles the whole
 interface – every app, the settings and the login page – and lets you pick its
 colours under *Administration → Theming*. Your logo and name stay yours.
 
-![Neutron Design](screenshots/hero.jpg)
+![Neutron Design](screenshots/hero-2.1.jpg)
 
 ![Seven palettes, light and dark](screenshots/palettes.jpg)
 

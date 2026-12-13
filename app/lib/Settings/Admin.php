@@ -47,6 +47,7 @@ class Admin implements ISettings {
 		}
 		$result = $this->coverage->lastResult();
 		$overrides = $this->healer->overrides();
+		$missingNow = $this->coverage->currentlyMissing();
 		$rows = [];
 		// Reihenfolge: zuerst, was angesehen werden sollte
 		foreach ($result['auto_wahrscheinlich'] ?? [] as $mdi => $icon) {
@@ -56,11 +57,12 @@ class Admin implements ISettings {
 			$rows[$mdi] = ['mdi' => $mdi, 'icon' => null, 'state' => 'keine'];
 		}
 		foreach ($result['auto_sicher'] ?? [] as $mdi => $icon) {
-			$state = isset($overrides[$mdi]) ? 'bestaetigt' : 'sicher';
+			// „bestätigt“ nur, wenn die eigene Wahl auch wirklich verwendet wird
+			$state = ($overrides[$mdi] ?? null) === $icon ? 'bestaetigt' : 'sicher';
 			$rows[$mdi] = ['mdi' => $mdi, 'icon' => $icon, 'state' => $state];
 		}
 		foreach ($overrides as $mdi => $value) {
-			if ($value === 'original') {
+			if ($value === 'original' && isset($missingNow[$mdi])) {
 				$rows[$mdi] = ['mdi' => $mdi, 'icon' => null, 'state' => 'original'];
 			}
 		}
@@ -73,10 +75,10 @@ class Admin implements ISettings {
 			$rows[$key] = ['mdi' => $key, 'icon' => null, 'state' => 'keine', 'app' => true];
 		}
 		foreach ($result['auto_apps_sicher'] ?? [] as $key => $icon) {
-			$rows[$key] = ['mdi' => $key, 'icon' => $icon, 'state' => isset($appOverrides[$key]) ? 'bestaetigt' : 'sicher', 'app' => true];
+			$rows[$key] = ['mdi' => $key, 'icon' => $icon, 'state' => ($appOverrides[$key] ?? null) === $icon ? 'bestaetigt' : 'sicher', 'app' => true];
 		}
 		foreach ($appOverrides as $key => $value) {
-			if ($value === 'original') {
+			if ($value === 'original' && isset($missingNow[$key])) {
 				$rows[$key] = ['mdi' => $key, 'icon' => null, 'state' => 'original', 'app' => true];
 			}
 		}

@@ -78,7 +78,7 @@
    "soft-hover": "#16335c",
    "soft-text": "#a9cdff"
   },
-  "accent2": "#00e89d",
+  "accent2": "#4ccc94",
   "folder": [
    "#0056bd",
    "#6aacff",
@@ -114,10 +114,10 @@
    "soft-text": "#075a4a"
   },
   "dark": {
-   "shell": "#080808",
-   "panel": "#121413",
-   "weak": "#1b1f1e",
-   "border": "#262c2a",
+   "shell": "#030a08",
+   "panel": "#0d1613",
+   "weak": "#17201e",
+   "border": "#232d2a",
    "text": "#eef3f1",
    "text-weak": "#9fb0ab",
    "primary": "#2fbf9f",
@@ -216,12 +216,12 @@
    "soft-text": "#9a1b2a"
   },
   "dark": {
-   "shell": "#0b1220",
-   "panel": "#131c2e",
-   "weak": "#1b2539",
-   "border": "#263249",
+   "shell": "#1b0e0e",
+   "panel": "#261818",
+   "weak": "#2f2121",
+   "border": "#3d2e2d",
    "text": "#f3f1f4",
-   "text-weak": "#a3a9b8",
+   "text-weak": "#b6a4a4",
    "primary": "#ff7a7f",
    "primary-hover": "#ff9498",
    "element": "#ff6b6f",
@@ -308,7 +308,7 @@
    "border": "#e7e0cf",
    "text": "#16130c",
    "text-weak": "#615a4b",
-   "primary": "#a87400",
+   "primary": "#986500",
    "primary-hover": "#8f6200",
    "element": "#c28400",
    "element-hover": "#ad7600",
@@ -318,10 +318,10 @@
    "soft-text": "#6b4a00"
   },
   "dark": {
-   "shell": "#121212",
-   "panel": "#1c1c1e",
-   "weak": "#262628",
-   "border": "#333336",
+   "shell": "#15120c",
+   "panel": "#1f1c16",
+   "weak": "#292620",
+   "border": "#37332d",
    "text": "#f4f2ec",
    "text-weak": "#aaa69b",
    "primary": "#ffc93d",

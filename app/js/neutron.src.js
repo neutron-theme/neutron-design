@@ -16,8 +16,10 @@
 
 	// Name der Instanz neben dem Logo in der Kopfzeile (CSS: #nextcloud::after).
 	// Als JSON-Zeichenkette, damit Anführungszeichen im Namen das CSS nicht brechen.
-	if (OC.theme && OC.theme.name) {
-		document.documentElement.style.setProperty('--pn-instance-name', JSON.stringify(String(OC.theme.name)))
+	// Nur am Logo-Link selbst gesetzt: eine Variable auf :root ließe alle Stile neu berechnen.
+	const logoLink = document.getElementById('nextcloud')
+	if (logoLink && OC.theme && OC.theme.name) {
+		logoLink.style.setProperty('--pn-instance-name', JSON.stringify(String(OC.theme.name)))
 	}
 
 	// 2) Dateityp-Icons in der Dateiliste. Hat eine Datei keine Vorschau, leitet
@@ -115,10 +117,15 @@
 				}
 				return loading
 			}
+			let colors = null                         // je Durchlauf einmal gelesen (siehe scan)
 			const svg = function (icon) {
-				const cs = getComputedStyle(document.body)
-				const bg = cs.getPropertyValue('--color-primary-element-light').trim() || '#ece7ff'
-				const fg = cs.getPropertyValue('--color-primary-element-light-text').trim() || '#4b2fc4'
+				if (!colors) {
+					const cs = getComputedStyle(document.body)
+					colors = [cs.getPropertyValue('--color-primary-element-light').trim() || '#ece7ff',
+						cs.getPropertyValue('--color-primary-element-light-text').trim() || '#4b2fc4']
+				}
+				const bg = colors[0]
+				const fg = colors[1]
 				const key = icon + bg + fg
 				if (!cache[key]) {
 					cache[key] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
@@ -145,23 +152,22 @@
 					img.setAttribute('src', svg(icon))
 				}
 			}
-			const scan = function (root) {
-				root.querySelectorAll('img[src*="/apps/spreed/api/v1/room/"]').forEach(fix)
+			// Talk-Avatare erscheinen auch außerhalb von Talk (Dashboard, Seitenleiste, Suche).
+			// Statt bei jeder Änderung die neuen Knoten zu durchsuchen (teuer bei großen Listen),
+			// höchstens einmal pro Bild eine einzige Suche über das Dokument.
+			const scan = function () {
+				queued = false
+				colors = null                           // Farben können sich geändert haben (Theme)
+				document.querySelectorAll('img[src*="/apps/spreed/api/v1/room/"]').forEach(fix)
 			}
-			new MutationObserver(function (list) {
-				list.forEach(function (mu) {
-					if (mu.type === 'attributes') {
-						fix(mu.target)
-					} else {
-						mu.addedNodes.forEach(function (n) {
-							if (n.nodeType === 1) {
-								n.tagName === 'IMG' ? fix(n) : scan(n)
-							}
-						})
-					}
-				})
+			let queued = false
+			new MutationObserver(function () {
+				if (!queued) {
+					queued = true
+					requestAnimationFrame(scan)
+				}
 			}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
-			scan(document)
+			scan()
 		})()
 	}
 

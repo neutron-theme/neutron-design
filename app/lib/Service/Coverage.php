@@ -133,6 +133,17 @@ class Coverage {
 		return is_array($r) ? $r : [];
 	}
 
+	/**
+	 * Alles, was laut letzter Prüfung gerade ein Neutron-Gegenstück braucht (vor der Selbstheilung):
+	 * Bedien-Icons und App-Symbole. Damit zeigt die Durchsicht „Original behalten“ nur für
+	 * Icons, die es noch gibt – nicht für längst deinstallierte Apps.
+	 * @return array<string,true>
+	 */
+	public function currentlyMissing(): array {
+		$raw = $this->lastRaw();
+		return array_fill_keys(array_map('strval', array_merge($raw['icons'] ?? [], $raw['apps'] ?? [])), true);
+	}
+
 	/** Ergebnis der letzten Prüfung (für die Durchsicht in den Einstellungen). */
 	public function lastResult(): array {
 		$r = json_decode($this->appConfig->getValueString(Application::APP_ID, self::KEY_RESULT, '{}'), true);

@@ -41,8 +41,12 @@
 		// --- Schalter ---
 		root.querySelectorAll('.neutron-setting').forEach(function (box) {
 			box.addEventListener('change', function () {
+				// gesperrt bis zur Antwort: schnelles Umschalten schickt sonst sich überholende Anfragen
+				const wanted = box.checked
+				box.disabled = true
 				status.textContent = tr('Saving …')
-				post('/settings', { key: box.dataset.key, value: box.checked }).then(function () {
+				post('/settings', { key: box.dataset.key, value: wanted }).then(function () {
+					box.disabled = false
 					// Hinweis: Farbe, Logo und Name gehören zu den Design-Einstellungen von Nextcloud
 					const hint = document.getElementById('neutron-off-hint')
 					if (hint && box.dataset.key === 'enabled_design') {
@@ -54,7 +58,8 @@
 					}
 					status.textContent = tr('Saved. Reload the page to see the change.')
 				}).catch(function () {
-					box.checked = !box.checked
+					box.checked = !wanted                   // auf den gespeicherten Stand zurück
+					box.disabled = false
 					status.textContent = tr('Saving failed.')
 				})
 			})
@@ -161,11 +166,20 @@
 
 		// --- Durchsicht: Passt / Original behalten / Zurücksetzen ---
 		function save(row, value, button) {
+			if (row.dataset.busy) {                       // Doppelklick: nur eine Anfrage
+				return
+			}
+			row.dataset.busy = '1'
 			row.querySelectorAll('button').forEach(function (b) { b.disabled = true })
+			const label = button ? button.textContent : ''
 			if (button) {
 				button.textContent = tr('Saving …')
 			}
 			post('/icons/override', { mdi: row.dataset.mdi, value: value }).then(reloadToList).catch(function (e) {
+				delete row.dataset.busy
+				if (button) {
+					button.textContent = label
+				}
 				row.querySelectorAll('button').forEach(function (b) { b.disabled = false })
 				OC.Notification ? OC.Notification.showTemporary(tr('Could not save the choice.')) : alert(tr('Could not save the choice.'))
 			})
@@ -217,10 +231,18 @@
 		if (copy) {
 			copy.addEventListener('click', function () {
 				const text = document.getElementById('neutron-export').value
-				navigator.clipboard.writeText(text).then(function () {
+				const done = function () {
 					copy.textContent = tr('Copied ✓')
 					setTimeout(function () { copy.textContent = tr('Copy as JSON') }, 2000)
-				})
+				}
+				// Zwischenablage gibt es nur über HTTPS: sonst den Text markieren
+				const area = document.getElementById('neutron-export')
+				const fallback = function () { area.hidden = false; area.focus(); area.select() }
+				if (navigator.clipboard) {
+					navigator.clipboard.writeText(text).then(done).catch(fallback)
+				} else {
+					fallback()
+				}
 			})
 		}
 

@@ -6,6 +6,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-13
+
+### Changed
+
+- Palettes: Midnight's second colour is less glaring, the dark surfaces of Petrol and
+  Amber carry a hint of their accent, Coral dark uses warm instead of blue surfaces, and
+  link text in Amber light meets WCAG AA contrast.
+- Info notes and the buttons on the support page use the palette colour instead of
+  Nextcloud blue.
+- Consistent corner radii and animation timings everywhere; with "reduce motion" page
+  transitions are off as well, with "reduce transparency" dialogs no longer blur the page.
+- Faster icon styles and fewer style recalculations, especially in long file lists and
+  with Talk avatars.
+- New store picture.
+
+### Fixed
+
+- Text that was hard to read: Passwords warning and HTTPS report boxes, the
+  "Download" button on public shares, "Shared" in the file list, the close button of
+  notifications, "Beta" badges and highlighted rows in the account list.
+- Quick actions in the app menu ("Event", "Text document") had invisible icons in light
+  mode; they now use Neutron icons.
+- Read-only tasks showed a filled square instead of a checkbox outline.
+- Icon review: a choice pointing to an icon that no longer exists is shown for review
+  instead of "confirmed"; "keep original" entries of removed apps no longer appear.
+- Settings page: switches and review buttons can no longer be triggered twice.
+
 ## [2.1.1] - 2026-12-13
 
 ### Added
@@ -149,7 +176,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/neutron-theme/neutron-design/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...v2.1.0
 [2.0.5]: https://github.com/neutron-theme/neutron-design/compare/v2.0.4...v2.0.5
