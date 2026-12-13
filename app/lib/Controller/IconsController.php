@@ -34,7 +34,7 @@ class IconsController extends Controller {
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['ok' => false, 'error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
-		$this->coverage->run(true);
+		$this->coverage->reheal();
 		return new JSONResponse(['ok' => true]);
 	}
 

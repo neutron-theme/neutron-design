@@ -84,6 +84,9 @@ for fn in ("manifest.json", "neutron-app-192.png", "neutron-app-512.png"):
 #   style="--app-icon-url: url(.../apps/<app>/img/…)"   (App-Menü in der Kopfzeile)
 # Für jedes Neutron-Bild gibt es eine Regel pro Art. Die Pfadangabe beginnt mit
 # "/img/" bzw. "apps/", damit "app.svg" nicht zu "app-dark.svg" passt.
+# Elemente mit --app-icon-url (App-Menü, aktuelle App) und die App-Reihenfolge mit <svg><image>
+APP_ICON_EL = (".app-icon__img", ".app-menu__current-app-glyph")
+APP_ORDER = "li.order-selector-element"
 rules = ["/* Neutron-Design: Nextcloud-Bilder durch Neutron-Bilder ersetzen (erzeugt von build-app.py) */"]
 violet_rules = []
 for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
@@ -106,13 +109,16 @@ for base, _, files in sorted(os.walk(os.path.join(APP, "img"))):
         abs_url = f"url({IMG_WEB}/{rel})"
         target = violet_rules if "/filetypes/folder" in nc else rules   # violette Ordner nur bei Violett
         target.append(f'img[src*="{nc}"] {{ content: {abs_url}; }}')
-        target.append(f"[style*='{nc}\"'], [style*='{nc}?'] {{ --app-icon-url: {abs_url} !important; }}")
+        # Nur die zwei Elemente, an denen Nextcloud --app-icon-url setzt – ein freies [style*=…]
+        # müsste jedes Element mit style-Attribut durchsuchen (teuer bei großen Listen).
+        target.append(", ".join(f"{el}[style*='{nc}{end}']" for el in APP_ICON_EL for end in ('\"', '?'))
+                      + f" {{ --app-icon-url: {abs_url} !important; }}")
         if part[0] == "apps":
             # <svg><image href="…/apps/<app>/img/…"> (z. B. Theming → Default app priority):
             # Bild ausblenden, Neutron-Symbol als Maske in Textfarbe auf das umgebende svg
-            target.append(f'svg > image[*|href*="{nc}"] {{ visibility: hidden; }}')
-            target.append(f'svg:has(> image[*|href*="{nc}"]) {{ background-color: currentColor; '
-                          f'-webkit-mask: {abs_url} center / contain no-repeat; mask: {abs_url} center / contain no-repeat; }}')
+            target.append(f'{APP_ORDER} > svg > image[*|href*="{nc}"] {{ visibility: hidden; }}')
+            target.append(f'{APP_ORDER} > svg:has(> image[*|href*="{nc}"]) {{ background-color: currentColor; '
+                          f'mask: {abs_url} center / contain no-repeat; }}')
 # App-eigene Symbol-Klassen (icon-<app>, z. B. im Nachrichtenmenü von Talk):
 # die Apps setzen background-image direkt auf ihre Bilddatei, nicht über img/style
 for app in ("deck", "tasks"):

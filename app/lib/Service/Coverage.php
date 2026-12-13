@@ -27,6 +27,8 @@ class Coverage {
 	private const KEY_FINGERPRINT = 'coverage_fingerprint';
 	private const KEY_RESULT = 'coverage_result';
 	private const KEY_CHECKED = 'coverage_checked';
+	/** Ungeheiltes Prüfergebnis – daraus wird bei Entscheidungen in der Durchsicht neu geheilt, ohne neuen Scan */
+	private const KEY_RAW = 'coverage_raw';
 
 	public function __construct(
 		private IAppManager $appManager,
@@ -53,23 +55,82 @@ class Coverage {
 			return null;
 		}
 
+		$previousRaw = $this->lastRaw();
 		$result = $this->check();
+		$failed = $result['_failed'];
+		unset($result['_failed']);
+		// Fehlgeschlagene Prüfteile: letztes gutes Ergebnis behalten, statt Lücken still zu „löschen“
+		foreach ($failed as $key) {
+			$result[$key] = $previousRaw[$key] ?? [];
+		}
 		if ($testGap) {
 			$result['icons'][] = 'test-icon (nur Test)';
 		}
-		// Selbstheilung: fehlende Bedien-Icons automatisch zuordnen
-		$healed = $this->healer->heal($result['icons'], $result['apps']);
+		$this->appConfig->setValueString(Application::APP_ID, self::KEY_RAW, json_encode($result));
+		$result = $this->healAndStore($result, $testGap);
+		if ($failed === []) {
+			// nur bei vollständiger Prüfung als erledigt merken – sonst beim nächsten Mal erneut prüfen
+			$this->appConfig->setValueString(Application::APP_ID, self::KEY_FINGERPRINT, $fingerprint);
+		}
+		$this->appConfig->setValueInt(Application::APP_ID, self::KEY_CHECKED, time());
+		return $result;
+	}
+
+	/**
+	 * Nach einer Entscheidung in der Durchsicht oder beim Umschalten der Selbstheilung:
+	 * aus dem gespeicherten Prüfergebnis neu heilen, ohne alle Apps erneut zu durchsuchen.
+	 */
+	public function reheal(): array {
+		$raw = $this->lastRaw();
+		if ($raw === []) {
+			return $this->run(true) ?? [];         // noch nie geprüft
+		}
+		return $this->healAndStore($raw, false);
+	}
+
+	/**
+	 * @param array<string, mixed> $raw ungeheiltes Ergebnis
+	 * @return array<string, mixed>
+	 */
+	private function healAndStore(array $raw, bool $forceNotify): array {
+		$before = $this->lastResult();
+		$result = $raw;
+		$healed = $this->healer->heal($raw['icons'] ?? [], $raw['apps'] ?? []);
 		$result['icons'] = $healed['keine'];
 		$result['apps'] = $healed['apps_keine'];
 		$result['auto_apps_sicher'] = $healed['apps_sicher'];
 		$result['auto_apps_wahrscheinlich'] = $healed['apps_wahrscheinlich'];
 		$result['auto_sicher'] = $healed['sicher'];
 		$result['auto_wahrscheinlich'] = $healed['wahrscheinlich'];
-		$this->appConfig->setValueString(Application::APP_ID, self::KEY_FINGERPRINT, $fingerprint);
 		$this->appConfig->setValueString(Application::APP_ID, self::KEY_RESULT, json_encode($result));
-		$this->appConfig->setValueInt(Application::APP_ID, self::KEY_CHECKED, time());
-		$this->notify($result);
+		// Glocke nur neu, wenn sich die offenen Punkte geändert haben
+		if ($forceNotify || $this->openItems($result) !== $this->openItems($before)) {
+			$this->notify($result);
+		}
 		return $result;
+	}
+
+	/** @return list<string> Was ein Admin ansehen sollte (für den Vergleich vorher/nachher) */
+	private function openItems(array $r): array {
+		$items = [];
+		foreach (['icons', 'apps', 'settings'] as $k) {
+			foreach ($r[$k] ?? [] as $v) {
+				$items[] = "$k:$v";
+			}
+		}
+		foreach (['auto_wahrscheinlich', 'auto_apps_wahrscheinlich'] as $k) {
+			foreach ($r[$k] ?? [] as $from => $to) {
+				$items[] = "$k:$from=$to";
+			}
+		}
+		sort($items);
+		return $items;
+	}
+
+	/** @return array<string, mixed> */
+	private function lastRaw(): array {
+		$r = json_decode($this->appConfig->getValueString(Application::APP_ID, self::KEY_RAW, '{}'), true);
+		return is_array($r) ? $r : [];
 	}
 
 	/** Ergebnis der letzten Prüfung (für die Durchsicht in den Einstellungen). */
@@ -97,7 +158,7 @@ class Coverage {
 
 	/** @return array{icons: list<string>, apps: list<string>, settings: list<string>} */
 	public function check(): array {
-		$result = [];
+		$result = ['_failed' => []];
 		foreach (['icons' => 'missingControlIcons', 'apps' => 'missingAppIcons', 'settings' => 'missingSettingsIcons'] as $key => $method) {
 			try {
 				$result[$key] = $this->$method();
@@ -105,6 +166,7 @@ class Coverage {
 				// ein fehlerhafter Prüfteil darf die anderen nicht verhindern
 				$this->logger->warning('Neutron-Design: Prüfung ' . $key . ' fehlgeschlagen', ['exception' => $e]);
 				$result[$key] = [];
+				$result['_failed'][] = $key;
 			}
 		}
 		return $result;
@@ -146,7 +208,7 @@ class Coverage {
 
 		$covered = [];
 		$css = @file_get_contents($this->appDir() . '/css/neutron-icons.css');
-		if ($css !== false && preg_match_all('/\.material-design-icon\.([a-z0-9-]+)-icon \{ --pn-i/', $css, $m)) {
+		if ($css !== false && preg_match_all('/\.material-design-icon\.([a-z0-9-]+)-icon > svg[,{ ]/', $css, $m)) {
 			$covered = array_flip($m[1]);
 		}
 
@@ -174,6 +236,11 @@ class Coverage {
 					continue;
 				}
 				$icon = $nav['icon'] ?? 'app.svg';
+				// Nur einfache Dateinamen (wie IconHealer::APP_KEY): Werte aus fremden info.xml
+				// landen später als Selektor im CSS – Anführungszeichen o. ä. würden es zerbrechen.
+				if (!is_string($icon) || !preg_match(IconHealer::APP_KEY, "$app/$icon")) {
+					continue;
+				}
 				if (!is_file($this->appDir() . "/img/apps/$app/$icon")) {
 					$missing[] = "$app/$icon";
 				}

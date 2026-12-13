@@ -72,6 +72,9 @@ class IconHealer {
 		// App-Symbole: eigene Wahl, sonst Vorschlag für bekannte Apps bzw. gleichnamiges Lucide-Icon
 		$appOverrides = $this->appOverrides();
 		foreach ($missingApps as $key) {
+			if (!preg_match(self::APP_KEY, (string)$key)) {
+				continue;                                   // zweite Absicherung: nur saubere Schlüssel ins CSS
+			}
 			$choice = $appOverrides[$key] ?? null;
 			if ($choice === 'original') {
 				continue;
@@ -195,17 +198,20 @@ class IconHealer {
 		}
 
 		$css = "/* Neutron-Design: automatisch ergänzte Bedien-Icons (Selbstheilung) */\n";
-		$svg = $path = $rules = [];
+		$svg = $path = $byUrl = [];
 		foreach ($map as $mdi => $icon) {
 			$svg[] = ".material-design-icon.$mdi-icon > svg";
 			$path[] = ".material-design-icon.$mdi-icon > svg > path";
-			$rules[] = ".material-design-icon.$mdi-icon { --pn-i: " . $this->mask($lucide[$icon], in_array($mdi, self::FILLED, true)) . '; }';
+			// Maske direkt als mask-image (keine var(): die müsste je Icon-Element neu aufgelöst werden)
+			$byUrl[$this->mask($lucide[$icon], in_array($mdi, self::FILLED, true))][] = ".material-design-icon.$mdi-icon > svg";
 		}
 		if ($map !== []) {
-			$css .= implode(', ', $svg) . ' { background-color: currentColor; -webkit-mask: var(--pn-i) center / 100% 100% no-repeat !important; '
-			. "mask: var(--pn-i) center / 100% 100% no-repeat !important; }\n"
-			. implode(', ', $path) . " { fill: transparent !important; }\n"
-			. implode("\n", $rules) . "\n";
+			$css .= implode(', ', $svg) . ' { background-color: currentColor; mask-position: center !important; '
+				. "mask-size: 100% 100% !important; mask-repeat: no-repeat !important; }\n"
+				. implode(', ', $path) . " { fill: transparent !important; }\n";
+			foreach ($byUrl as $url => $sels) {
+				$css .= implode(', ', $sels) . " { mask-image: $url !important; }\n";
+			}
 		}
 		$css .= $this->appCss($apps, $lucide);
 
@@ -237,10 +243,11 @@ class IconHealer {
 				$nc = "apps/$app/img/$base$suffix";
 				$url = $this->line($lucide[$icon], $color);
 				$out .= "img[src*=\"$nc\"] { content: $url; }\n"
-					. "[style*='$nc\"'], [style*='$nc?'] { --app-icon-url: $url !important; }\n"
-					. "svg > image[*|href*=\"$nc\"] { visibility: hidden; }\n"
-					. "svg:has(> image[*|href*=\"$nc\"]) { background-color: currentColor; "
-					. "-webkit-mask: $url center / contain no-repeat; mask: $url center / contain no-repeat; }\n";
+					. ".app-icon__img[style*='$nc\"'], .app-icon__img[style*='$nc?'], "
+					. ".app-menu__current-app-glyph[style*='$nc\"'], .app-menu__current-app-glyph[style*='$nc?'] { --app-icon-url: $url !important; }\n"
+					. "li.order-selector-element > svg > image[*|href*=\"$nc\"] { visibility: hidden; }\n"
+					. "li.order-selector-element > svg:has(> image[*|href*=\"$nc\"]) { background-color: currentColor; "
+					. "mask: $url center / contain no-repeat; }\n";
 			}
 		}
 		return $out === '' ? '' : "/* App-Symbole (Selbstheilung / eigene Wahl) */\n" . $out;

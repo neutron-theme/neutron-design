@@ -31,7 +31,7 @@ class SettingsController extends Controller {
 			return new JSONResponse(['ok' => false], Http::STATUS_BAD_REQUEST);
 		}
 		if ($key === Settings::KEY_HEAL) {
-			$this->coverage->run(true);          // Zusatz-CSS sofort erzeugen bzw. entfernen
+			$this->coverage->reheal();          // Zusatz-CSS sofort erzeugen bzw. entfernen
 		}
 		return new JSONResponse(['ok' => true]);
 	}

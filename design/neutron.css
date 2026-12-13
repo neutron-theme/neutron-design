@@ -404,7 +404,11 @@ html, body, body[data-themes] {
   scrollbar-width: thin;
   scrollbar-color: var(--pn-scroll) transparent;
 }
-*:hover {
+/* Hover nur auf Scroll-Containern: ein *:hover würde bei jeder Mausbewegung den ganzen
+   Unterbaum neu berechnen lassen, weil scrollbar-color vererbt wird. */
+html:hover, .app-navigation:hover, .app-content:hover, #app-content:hover,
+#app-content-vue:hover, .files-list:hover, .app-sidebar__content:hover, .app-sidebar-tabs__content:hover,
+.modal-container__content:hover, .modal-container:hover, .popover__inner:hover {
   scrollbar-color: var(--pn-scroll-hover) transparent;
 }
 /* Safari (versteht scrollbar-color nicht) */

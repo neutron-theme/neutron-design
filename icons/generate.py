@@ -375,12 +375,16 @@ def mask_url(icon, filled=False):
 
 sel = ", ".join(f".material-design-icon.{m}-icon > svg" for m in MDI)
 sel_path = ", ".join(f".material-design-icon.{m}-icon > svg > path" for m in MDI)
+# Maske direkt als mask-image je Icon (nicht über eine CSS-Variable): eine var() in mask muss
+# Chrome für jedes Icon-Element neu auflösen – messbar teuer in langen Listen.
+# Gleiche Bilder teilen sich eine Regel (keine doppelt eingebetteten data-URLs).
 css = ["/* Neutron-Theme: Material-Design-Bedien-Icons durch Lucide (ISC) ersetzt */",
-       f"{sel} {{ background-color: currentColor; -webkit-mask: var(--pn-i) center / 100% 100% no-repeat !important; "
-       f"mask: var(--pn-i) center / 100% 100% no-repeat !important; }}",
+       f"{sel} {{ background-color: currentColor; mask-position: center !important; "
+       f"mask-size: 100% 100% !important; mask-repeat: no-repeat !important; }}",
        f"{sel_path} {{ fill: transparent !important; }}"]
+MASKS = {}                     # data-URL -> Selektoren (Klassen und Inline-Pfade, siehe unten)
 for mdi, icon in MDI.items():
-    css.append(f".material-design-icon.{mdi}-icon {{ --pn-i: {mask_url(icon, mdi in FILLED)}; }}")
+    MASKS.setdefault(mask_url(icon, mdi in FILLED), []).append(f".material-design-icon.{mdi}-icon > svg")
 css.append("/* App-Menü: Office-Schnellaktionen mit den Neutron-Dateityp-Icons */")
 for action, ftype in {"documents": "x-office-document", "spreadsheets": "x-office-spreadsheet",
                       "presentations": "x-office-presentation", "drawings": "x-office-drawing"}.items():
@@ -434,12 +438,17 @@ for mdi in _json.load(open(os.path.join(_HERE, "inline-mdi.json"), encoding="utf
     if icon and mdi in PATHS:
         inline_map[mdi] = icon
 css.append(f"/* Inline-Symbole ({len(inline_map)}): erkannt am Pfad; Original unsichtbar, Lucide als Maske in Textfarbe */")
-css.append(".icon-vue svg { -webkit-mask: var(--pn-x) center / 100% 100% no-repeat; "
-           "mask: var(--pn-x) center / 100% 100% no-repeat; background-color: var(--pn-x-bg); }")
-css.append(".icon-vue svg > path { opacity: var(--pn-x-op); }")
+css.append(".icon-vue svg { mask-position: center; mask-size: 100% 100%; mask-repeat: no-repeat; }")
+inline_paths = []
 for mdi, icon in sorted(inline_map.items()):
-    css.append(f'.icon-vue svg:has(> path[d="{PATHS[mdi]}"]) {{ --pn-x: {mask_url(icon, mdi in FILLED)}; '
-               f"--pn-x-bg: currentColor; --pn-x-op: 0; }}")
+    MASKS.setdefault(mask_url(icon, mdi in FILLED), []).append(f'.icon-vue svg:has(> path[d="{PATHS[mdi]}"])')
+    inline_paths.append(f'.icon-vue svg > path[d="{PATHS[mdi]}"]')
+css.append(", ".join(f'.icon-vue svg:has(> path[d="{PATHS[m]}"])' for m in sorted(inline_map))
+           + " { background-color: currentColor; }")
+css.append(", ".join(inline_paths) + " { opacity: 0; }")
+css.append("/* Masken: je Bild eine Regel */")
+for url, sels in MASKS.items():
+    css.append(f"{', '.join(sels)} {{ mask-image: {url} !important; }}")
 
 write("core/css/server.css", "\n".join(css) + "\n")
 
