@@ -20,6 +20,7 @@
   /* Flächen und Text */
   --pn-l-shell: #f4f2ef;          /* Header + Seitenleiste */
   --pn-l-panel: #ffffff;          /* Inhaltsfläche */
+  --pn-l-panel-rgb: 255, 255, 255;   /* für rgba(var(--color-main-background-rgb), …) */
   --pn-l-weak: #f1eef9;
   --pn-l-border: #e6e3ee;
   --pn-l-text: #0c0c14;
@@ -28,6 +29,7 @@
   --pn-l-hover-mix: 8%;
   --pn-d-shell: #16141c;
   --pn-d-panel: #1f1d27;
+  --pn-d-panel-rgb: 31, 29, 39;
   --pn-d-weak: #2a2734;
   --pn-d-border: #34313f;
   --pn-d-text: #f2f1f7;
@@ -43,14 +45,28 @@
   --pn-error: #e5484d;
   --pn-warning: #f08a24;
 }
+/* Eigene Hauptfarbe (keine Palette geladen): neutrale Flächen statt Neutron-Violett.
+   Paletten setzen ihre Werte mit html:root und überschreiben diesen Block. */
+:root {
+  --pn-l-weak: #f2f1ef;
+  --pn-l-border: #e4e2de;
+  --pn-l-text: #141414;
+  --pn-d-shell: #161616;
+  --pn-d-panel: #1f1f1f;
+  --pn-d-panel-rgb: 31, 31, 31;
+  --pn-d-weak: #2a2a2a;
+  --pn-d-border: #353535;
+  --pn-d-text: #f2f2f2;
+  --pn-d-text-weak: #a8a8a8;
+}
 
 /* ---------- Hell ---------- */
 body,
 body[data-theme-light],
-body[data-theme-light-highcontrast],
 body[data-theme-default] {
   --pn-shell: var(--pn-l-shell);
   --pn-panel: var(--pn-l-panel);
+  --pn-panel-rgb: var(--pn-l-panel-rgb);
   --pn-weak: var(--pn-l-weak);
   --pn-hover: color-mix(in srgb, var(--color-primary-element) var(--pn-l-hover-mix), transparent);
   --pn-border: var(--pn-l-border);
@@ -60,10 +76,10 @@ body[data-theme-default] {
 }
 
 /* ---------- Dunkel ---------- */
-body[data-theme-dark],
-body[data-theme-dark-highcontrast] {
+body[data-theme-dark] {
   --pn-shell: var(--pn-d-shell);
   --pn-panel: var(--pn-d-panel);
+  --pn-panel-rgb: var(--pn-d-panel-rgb);
   --pn-weak: var(--pn-d-weak);
   --pn-hover: color-mix(in srgb, var(--color-primary-element) var(--pn-d-hover-mix), transparent);
   --pn-border: var(--pn-d-border);
@@ -77,6 +93,7 @@ body[data-theme-dark-highcontrast] {
   body[data-theme-default] {
     --pn-shell: var(--pn-d-shell);
     --pn-panel: var(--pn-d-panel);
+    --pn-panel-rgb: var(--pn-d-panel-rgb);
     --pn-weak: var(--pn-d-weak);
     --pn-hover: color-mix(in srgb, var(--color-primary-element) var(--pn-d-hover-mix), transparent);
     --pn-border: var(--pn-d-border);
@@ -84,6 +101,25 @@ body[data-theme-dark-highcontrast] {
     --pn-text-weak: var(--pn-d-text-weak);
     --pn-shadow: var(--pn-d-shadow);
   }
+}
+
+/* Hochkontrast (Aussehen und Barrierefreiheit): Nextclouds eigene Kontrastwerte gelten
+   (Flächen, Rahmen, Text, Akzent); Neutron behält nur Form, Schrift und Bewegung. */
+body[data-theme-light-highcontrast],
+body[data-theme-dark-highcontrast] {
+  --pn-shell: var(--color-main-background);
+  --pn-panel: var(--color-main-background);
+  --pn-panel-rgb: var(--color-main-background-rgb);
+  --pn-weak: var(--color-background-hover);
+  --pn-hover: var(--color-background-hover);
+  --pn-border: var(--color-border-maxcontrast);
+  --pn-text: var(--color-main-text);
+  --pn-text-weak: var(--color-text-maxcontrast);
+  --pn-shadow: none;
+  --pn-on-accent: var(--color-primary-element-text);
+  /* Neutron zeichnet statt des farbigen Hintergrunds eine Fläche: Text darauf passend */
+  --color-background-plain: var(--color-main-background);
+  --color-background-plain-text: var(--color-main-text);
 }
 
 /* Akzent: Neutron übernimmt die Hauptfarbe aus Verwaltung → Design. Entspricht sie dem
@@ -95,7 +131,6 @@ body[data-theme-dark-highcontrast] {
    palettes.json; der Bau schreibt sie je Palette in css/neutron-palette-<id>.css. */
 body,
 body[data-theme-light],
-body[data-theme-light-highcontrast],
 body[data-theme-default] {
   --color-primary: var(--pn-l-primary);
   --pn-on-accent: var(--pn-l-on-accent);
@@ -113,8 +148,7 @@ body[data-theme-default] {
   --color-primary-element-light-hover: var(--pn-l-soft-hover);
   --color-primary-element-light-text: var(--pn-l-soft-text);
 }
-body[data-theme-dark],
-body[data-theme-dark-highcontrast] {
+body[data-theme-dark] {
   --color-primary: var(--pn-d-primary);
   --pn-on-accent: var(--pn-d-on-accent);
   --pn-on-accent-filter: var(--pn-d-on-accent-filter);
@@ -155,13 +189,14 @@ body[data-theme-dark-highcontrast] {
 /* ---------- Gemeinsame Basis ---------- */
 body,
 body[data-theme-light],
-body[data-theme-light-highcontrast],
 body[data-theme-default],
-body[data-theme-dark],
-body[data-theme-dark-highcontrast] {
+body[data-theme-dark] {
   --font-face: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --color-main-background: var(--pn-panel);
-  --color-main-background-rgb: var(--pn-panel);
+  --color-main-background-rgb: var(--pn-panel-rgb);
+  /* Schrift auf dem Akzent: ohne Palette die von Nextcloud berechnete (schwarz oder weiß);
+     Paletten überschreiben das in ihrer Datei mit ihrem abgestimmten Wert */
+  --pn-on-accent: var(--color-primary-element-text);
   --color-main-background-blur: var(--pn-panel);
   --color-main-text: var(--pn-text);
   --color-text-maxcontrast: var(--pn-text-weak);
@@ -347,7 +382,8 @@ input:focus,
 textarea:focus {
   border-color: var(--color-primary) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent) !important;
-  outline: none !important;
+  /* transparent statt none: im Windows-Kontrastmodus (forced-colors) wird der Ring sichtbar */
+  outline: 2px solid transparent !important;
 }
 
 /* ---------- Dateiliste ---------- */
@@ -653,15 +689,15 @@ button.primary:active,
 /* Kopfzeile und Seitenleiste stehen beim Seitenwechsel still … */
 #header { view-transition-name: pn-header; }
 .app-navigation { view-transition-name: pn-nav; }
-::view-transition-group(pn-header),
-::view-transition-group(pn-nav),
-::view-transition-new(pn-header),
-::view-transition-new(pn-nav) { animation: none; }
-::view-transition-old(pn-header),
-::view-transition-old(pn-nav) { animation: none; opacity: 0; }
+html::view-transition-group(pn-header),
+html::view-transition-group(pn-nav),
+html::view-transition-new(pn-header),
+html::view-transition-new(pn-nav) { animation: none; }
+html::view-transition-old(pn-header),
+html::view-transition-old(pn-nav) { animation: none; opacity: 0; }
 /* … und der Inhalt blendet ÜBER die alte Seite ein – ohne Abdunkeln dazwischen */
-::view-transition-old(root) { animation: none; }
-::view-transition-new(root) {
+html::view-transition-old(root) { animation: none; }
+html::view-transition-new(root) {
   animation: pn-vt-in var(--pn-base) var(--pn-ease);
 }
 @keyframes pn-vt-in { from { opacity: 0; transform: translateY(6px); } }
@@ -807,7 +843,7 @@ body[data-theme-dark-highcontrast] .modal-mask { backdrop-filter: none !importan
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* Seitenübergänge: Pseudo-Elemente von View Transitions erfasst * nicht */
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  html::view-transition-group(*), html::view-transition-old(*), html::view-transition-new(*) { animation: none !important; }
 }
 
 /* ---------- Dashboard ---------- */
@@ -949,6 +985,7 @@ body[data-theme-dark-highcontrast] .modal-mask { backdrop-filter: none !importan
   body#body-login {
     --pn-shell: var(--pn-d-shell);
     --pn-panel: var(--pn-d-panel);
+    --pn-panel-rgb: var(--pn-d-panel-rgb);
     --pn-weak: var(--pn-d-weak);
     --pn-hover: color-mix(in srgb, var(--color-primary-element) var(--pn-d-hover-mix), transparent);
     --pn-border: var(--pn-d-border);
@@ -996,7 +1033,7 @@ body#body-login footer.guest-box {
 @media (max-width: 600px) {
   #header #nextcloud::after { display: none; }
   #header #nextcloud { padding: 0 6px 0 10px !important; }
-  .app-content { border-radius: 0 !important; box-shadow: none; }
+  .app-content, #app-content, #app-content-vue { border-radius: 0 !important; box-shadow: none; }
 }
 
 /* ---------- Hinweis-Meldungen (Toasts) ---------- */
@@ -1149,7 +1186,7 @@ input[type="checkbox"]:not(.checkbox):not(.checkbox-radio-switch__input) {
 /* „Geteilt“ in der Dateiliste: Akzent als Textfarbe braucht die Textvariante */
 .files-list__row-action-sharing-status,
 .files-list__row-action-sharing-status .button-vue__text,
-.files-list__row-action-sharing-status .button-vue__icon { color: var(--color-primary) !important; }
+.files-list__row-action-sharing-status .button-vue__icon { color: var(--color-primary-element) !important; }
 /* Schließen-Kreuz der Hinweise lesbar */
 .toastify .toast-close { color: var(--pn-text-weak) !important; opacity: 1 !important; }
 .toastify .toast-close:hover { color: var(--pn-text) !important; }
@@ -1193,3 +1230,31 @@ body[data-theme-light] { --color-warning-text: #8a5d00; }
 /* Kontenliste: Unterzeile in markierter/überfahrener Zeile (getönter Grund) in voller Textfarbe */
 .user-list__row:hover .row__subtitle,
 .user-list__row:focus-within .row__subtitle { color: var(--pn-text) !important; }
+
+/* @violett-start */
+/* Verwaltung → Design: Nextcloud schreibt den Farbwähler-Knöpfen „Primärfarbe“ und
+   „Hintergrundfarbe“ inline weiße Schrift vor – auf hellen Akzenten (Bernstein) zu wenig
+   Kontrast. Mit Palette zeigen die Knöpfe deren Akzent, also passt die Schrift der Palette. */
+button[class*="_colorPickerField__button_"] {
+  --color-primary-element-text: var(--pn-on-accent) !important;
+}
+/* @violett-ende */
+
+
+/* App-Menü, Schnellaktionen („Ereignis“, „Textdokument“): lange Wörter nicht trennen
+   („Textdoku-ment“), sondern mittig etwas über die Zelle hinausragen lassen */
+.app-menu-actions .app-item__label {
+  hyphens: manual !important;
+  overflow-wrap: normal !important;
+  white-space: nowrap;
+  width: max-content !important;
+  max-width: none !important;
+}
+
+/* @violett-start */
+/* „Geteilt“ in der Dateiliste: mit Palette deren für Text abgestimmter Akzent (heller im Dunkelmodus) */
+body:not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) .files-list__row-action-sharing-status,
+body:not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) .files-list__row-action-sharing-status .button-vue__text,
+body:not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]) .files-list__row-action-sharing-status .button-vue__icon { color: var(--color-primary) !important; }
+/* @violett-ende */
+

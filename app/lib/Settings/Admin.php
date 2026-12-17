@@ -83,10 +83,11 @@ class Admin implements ISettings {
 			}
 		}
 
-		// Bestätigte/gewählte Zuordnungen im Format von mdi-map.json
+		// Bestätigte/gewählte Zuordnungen im Format von mdi-map.json – nur solche, die noch
+		// gebraucht werden: ist ein Icon inzwischen eingebaut, gilt die eingebaute Zuordnung
 		$export = [];
 		foreach ($overrides as $mdi => $value) {
-			if ($value !== 'original') {
+			if ($value !== 'original' && isset($missingNow[$mdi])) {
 				$export[$mdi] = $value;
 			}
 		}

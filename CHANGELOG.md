@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-17
+
+### Changed
+
+- High contrast themes (Appearance and accessibility): Nextcloud's own contrast colours
+  now apply to surfaces, borders, text and accent; Neutron keeps only its shapes and font.
+- Custom primary colour (no palette): neutral grey surfaces instead of a violet tint, and
+  text on accent buttons uses the colour Nextcloud calculates for readability.
+- Talk: 7 more icons get a Neutron counterpart (paste, forum, sorting and more).
+- The icon review export only lists choices that are still needed.
+
+### Fixed
+
+- Semi-transparent surfaces in Talk and Mail: the main background colour is now provided
+  in the format these apps expect.
+- Colour picker buttons on the theming page were hard to read with Amber.
+- On phones the content area no longer shows a rounded corner at the top left.
+- Keyboard focus stays visible in Windows high contrast (forced colours) mode.
+- "Text document" in the app menu is no longer hyphenated.
+- The greeting on the dashboard was invisible in light high contrast mode.
+- Small preview on the settings page shows a straight selection bar.
+
 ## [2.1.2] - 2026-12-13
 
 ### Changed
@@ -176,7 +198,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/neutron-theme/neutron-design/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/neutron-theme/neutron-design/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/neutron-theme/neutron-design/compare/v2.0.5...v2.1.0

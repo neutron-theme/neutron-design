@@ -171,6 +171,10 @@ for _mode, _k in (("light", "l"), ("dark", "d")):
         _m = re.search(rf"--pn-{_k}-{_role}:\s*(#[0-9a-fA-F]+)", _base)
         if not _m or _m.group(1).lower() != _want:
             raise SystemExit(f"neutron.css --pn-{_k}-{_role} weicht von palettes.json ab ({_want})")
+    _h = _neutron[_mode]["panel"].lstrip("#")
+    _rgb = f"{int(_h[0:2], 16)}, {int(_h[2:4], 16)}, {int(_h[4:6], 16)}"
+    if not re.search(rf"--pn-{_k}-panel-rgb:\s*{_rgb};", _base):
+        raise SystemExit(f"neutron.css --pn-{_k}-panel-rgb muss {_rgb} sein")
 FOLDER_DARK = ("#5b38f0", "#9b82ff", "#7b5cff")      # Farben im Ordner-Symbol (build.py)
 FOLDER_LIGHT = ("#b9a8ff", "#d6cdff", "#c3b5ff")
 template = [p.replace("url(../img/", f"url({IMG_WEB}/") for p in violet_parts] + violet_rules
@@ -180,6 +184,8 @@ for p in PALETTES:
     raw = []
     for mode, k in (("light", "l"), ("dark", "d")):
         raw += [f"--pn-{k}-{role}: {p[mode][role]};" for role in _pal.ROLES]
+        _h = p[mode]["panel"].lstrip("#")                 # für rgba(var(--color-main-background-rgb), …)
+        raw.append(f"--pn-{k}-panel-rgb: {int(_h[0:2], 16)}, {int(_h[2:4], 16)}, {int(_h[4:6], 16)};")
         # Weiße Symbole auf dem Akzent: bei dunkler Knopfschrift abdunkeln (Ablauf-Karten u. a.)
         raw.append(f"--pn-{k}-on-accent-filter: "
                    + ("none;" if _pal.contrast(p[mode]["on-accent"], "#000000") > 10 else "brightness(0);"))
