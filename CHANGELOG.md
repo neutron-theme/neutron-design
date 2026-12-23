@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-23
+
+### Fixed
+
+- Talk start page: in dark mode the cards had a background in the wrong colour (wine red,
+  brown or green, depending on the palette). They now use the dark surface of the palette.
+- Talk start page on narrow screens: the cards stayed blue; they now follow the palette in
+  light and dark mode.
+
 ## [2.1.3] - 2026-12-17
 
 ### Changed
@@ -198,7 +207,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Web app manifest for the whole instance.
 - English, German (informal and formal).
 
-[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/neutron-theme/neutron-design/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/neutron-theme/neutron-design/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/neutron-theme/neutron-design/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/neutron-theme/neutron-design/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/neutron-theme/neutron-design/compare/v2.1.0...v2.1.1

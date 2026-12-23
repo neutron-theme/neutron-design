@@ -143,6 +143,20 @@ violet_rules.append(f"html:root {{ --original-icon-folder-dark: url({IMG_WEB}/co
                     f"--original-icon-folder-white: url({IMG_WEB}/core/filetypes/folder.svg); }}")
 # Talk-Startseite: die Karten-Bilder (img/dashboard/*.webp) sind fest blau; Farbton zu Neutron-Violett drehen
 violet_rules.append(".talk-dashboard-wrapper .dashboard-section::before { filter: hue-rotate(42deg) saturate(1.05); }")
+# … schmal oder mit Liste zeichnet Talk das Bild weich und überschreibt damit den Filter: beides zusammen setzen
+violet_rules.append("html body .talk-dashboard-wrapper .dashboard-section--background.dashboard-section--veiled::before "
+                    "{ filter: blur(var(--dashboard-section-blur, 10px)) hue-rotate(42deg) saturate(1.05); }")
+# … im Dunkelmodus haben sie einen fast schwarzen Grund in anderem Farbton, der beim Drehen kippt
+# (weinrot, grün). „lighten“ lässt nur die helleren Figuren durch, darunter liegt die Palettenfläche.
+# Talk setzt auf der Karte selbst isolation: isolate, das Mischen bleibt also in der Karte.
+_dark = ("body[data-theme-dark]", "body[data-theme-dark-highcontrast]")
+def _talk_dark(bodies):
+    return (", ".join(f"{b} .talk-dashboard-wrapper .dashboard-section--background" for b in bodies)
+            + " { background-color: var(--pn-weak); }\n"
+            + ", ".join(f"{b} .talk-dashboard-wrapper .dashboard-section--background::before" for b in bodies)
+            + " { mix-blend-mode: lighten; }")
+violet_rules.append(_talk_dark(_dark))
+violet_rules.append("@media (prefers-color-scheme: dark) {\n" + _talk_dark(("body[data-theme-default]",)) + "\n}")
 # Teams-Banner: das Bild (teams-illustration.svg) ist fest blau; gleicher Farbton wie bei Talk
 violet_rules.append('[class*="home-view__banner-illustration-image"] { filter: hue-rotate(42deg) saturate(1.05); }')
 # neutron-images.css und neutron-palette-*.css werden über eine Route ausgeliefert,
